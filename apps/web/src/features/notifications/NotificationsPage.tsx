@@ -10,26 +10,29 @@ import { Sheet } from '@/components/ui/Sheet';
 import { formatLongDate, formatTimeAgo } from '@/lib/format';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { useTelegramBackButton } from '@/hooks/useTelegramBackButton';
+import { useT } from '@/i18n';
 import { useNotifications } from './api/useNotifications';
 import { useMarkAllNotificationsRead, useMarkNotificationRead } from './api/useMarkNotificationRead';
 
-const KIND = {
-  broadcast: { icon: Megaphone, label: 'Announcement' },
-  system: { icon: Award, label: 'Update' }
-} as const;
+const KIND_ICON = { broadcast: Megaphone, system: Award } as const;
 
 // Broadcasts all carry the app name as their title, so the kind says more.
-const headingOf = (n: Notification) => (n.kind === 'broadcast' ? KIND.broadcast.label : n.title);
+function useHeadingOf() {
+  const { kind } = useT().notifications;
+  return (n: Notification) => (n.kind === 'broadcast' ? kind.broadcast : n.title);
+}
 
 export function NotificationsPage() {
   usePullToRefresh();
   useTelegramBackButton('/');
+  const t = useT().notifications;
+  const headingOf = useHeadingOf();
   const notifications = useNotifications();
   const markRead = useMarkNotificationRead();
   const markAll = useMarkAllNotificationsRead();
   const [openId, setOpenId] = useState<string | null>(null);
 
-  if (notifications.isPending) return <LoadingState label="Reading notifications…" />;
+  if (notifications.isPending) return <LoadingState label={t.loading} />;
   if (notifications.error) {
     return <ErrorState error={notifications.error} onRetry={() => void notifications.refetch()} />;
   }
@@ -46,10 +49,10 @@ export function NotificationsPage() {
     <Screen className="gap-5">
       <header className="flex items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="type-display m-0 text-2xl text-paper">Notifications</h1>
+          <h1 className="type-display m-0 text-2xl text-paper">{t.title}</h1>
           {items.length > 0 && (
             <p className="m-0 text-sm text-taupe">
-              {unreadCount > 0 ? `${unreadCount} unread · tap one to read it` : 'All caught up'}
+              {unreadCount > 0 ? t.unreadSummary(unreadCount) : t.allCaughtUp}
             </p>
           )}
         </div>
@@ -60,13 +63,13 @@ export function NotificationsPage() {
             className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-box px-2 text-sm text-amber hover:text-paper"
           >
             <CheckCheck aria-hidden className="h-4 w-4" />
-            Read all
+            {t.readAll}
           </button>
         )}
       </header>
 
       {items.length === 0 ? (
-        <EmptyState title="Nothing yet" body="Announcements and updates will show up here." />
+        <EmptyState title={t.emptyTitle} body={t.emptyBody} />
       ) : (
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {items.map((notification) => (
@@ -83,7 +86,7 @@ export function NotificationsPage() {
         title={open ? headingOf(open) : ''}
         actions={
           <Button type="button" onClick={() => setOpenId(null)}>
-            Got it
+            {t.gotIt}
           </Button>
         }
       >
@@ -99,8 +102,10 @@ export function NotificationsPage() {
 }
 
 function NotificationRow({ notification, onOpen }: { notification: Notification; onOpen: () => void }) {
+  const t = useT().notifications;
+  const headingOf = useHeadingOf();
   const unread = !notification.readAt;
-  const Icon = KIND[notification.kind].icon;
+  const Icon = KIND_ICON[notification.kind];
 
   return (
     <button
@@ -124,7 +129,7 @@ function NotificationRow({ notification, onOpen }: { notification: Notification;
           <span className="shrink-0 text-xs text-taupe">{formatTimeAgo(notification.createdAt)}</span>
         </span>
         <span className={`line-clamp-1 text-sm ${unread ? 'text-paper-dim' : 'text-taupe'}`}>{notification.body}</span>
-        {unread && <span className="sr-only">Unread</span>}
+        {unread && <span className="sr-only">{t.unread}</span>}
       </span>
       <ChevronRight aria-hidden className={`h-5 w-5 shrink-0 ${unread ? 'text-paper-dim' : 'text-taupe-dim'}`} />
     </button>
