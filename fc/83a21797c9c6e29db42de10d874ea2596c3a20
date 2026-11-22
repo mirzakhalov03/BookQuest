@@ -1,0 +1,25 @@
+apps/web/src/features/notifications/NotificationsPage.tsx
+  s_c14537e68ef6bf::t_3e50d776a7451a 13,17,20-23,28-29,35,52,55,66,72,89,105-106,108,132
+apps/web/src/i18n/en/notifications.ts
+  s_c14537e68ef6bf::t_9daa4fd937fd41 5-11
+apps/web/src/i18n/ru/notifications.ts
+  s_c14537e68ef6bf::t_ecd1e53c9500a3 2,8-14
+apps/web/src/i18n/uz/notifications.ts
+  s_c14537e68ef6bf::t_c9c5b99a207918 7-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "fc83a21797c9c6e29db42de10d874ea2596c3a20",
+  "prompts": {},
+  "sessions": {
+    "s_c14537e68ef6bf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bbd0f371-151e-4bab-9c73-1bc0186b91d2",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
