@@ -1,8 +1,10 @@
 import type { Types } from 'mongoose';
 import {
+  BROADCAST_AUDIENCES,
   BROADCAST_BUTTON_LABELS,
   FEEDBACK_OPEN_ACTION,
   type Broadcast,
+  type BroadcastAudience,
   type BroadcastButton,
   type BroadcastList,
   type BroadcastStatus,
@@ -15,6 +17,7 @@ import { sendTelegramMessage, type InlineKeyboard } from '../utils/telegram-send
 import { createRateGate } from '../utils/rate-gate.js';
 import { logger } from '../config/logger.js';
 import { webAppUrl } from '../config/env.js';
+import { audienceFilters } from './audience.services.js';
 import type { UserDocument } from '../models/user.model.js';
 
 const HISTORY_LIMIT = 20;
@@ -47,10 +50,11 @@ function keyboardFor(buttons: BroadcastButton[]): InlineKeyboard | undefined {
  * outlives the request; `GET /admin/broadcasts` reports its progress.
  */
 export async function sendBroadcast(
-  { message, buttons }: CreateBroadcastPayload,
+  { message, buttons, audience }: CreateBroadcastPayload,
   createdBy: UserDocument
 ): Promise<Broadcast> {
-  const recipients = await UserModel.find({}, { _id: 1, telegramUserId: 1, dmBlockedAt: 1 }).lean();
+  const filter = (await audienceFilters())[audience];
+  const recipients = await UserModel.find(filter, { _id: 1, telegramUserId: 1, dmBlockedAt: 1 }).lean();
   const dmTargets = recipients.flatMap((recipient) =>
     recipient.telegramUserId && !recipient.dmBlockedAt ? [recipient.telegramUserId] : []
   );
@@ -58,6 +62,7 @@ export async function sendBroadcast(
   const broadcast = await BroadcastModel.create({
     message,
     buttons,
+    audience,
     createdBy: createdBy._id,
     status: 'sending',
     recipientCount: recipients.length,
@@ -137,12 +142,20 @@ async function deliver(
 }
 
 export async function listBroadcasts(): Promise<BroadcastList> {
-  const [items, audience, dmAudience] = await Promise.all([
+  const [items, filters] = await Promise.all([
     BroadcastModel.find().sort({ createdAt: -1 }).limit(HISTORY_LIMIT).lean<BroadcastRow[]>(),
-    UserModel.countDocuments({}),
-    UserModel.countDocuments(DM_REACHABLE)
+    audienceFilters()
   ]);
-  return { items: items.map(toBroadcastDto), audience, dmAudience };
+  const counts = await Promise.all(
+    BROADCAST_AUDIENCES.map(async (audience) => {
+      const [people, telegram] = await Promise.all([
+        UserModel.countDocuments(filters[audience]),
+        UserModel.countDocuments({ $and: [filters[audience], DM_REACHABLE] })
+      ]);
+      return [audience, { people, telegram }] as const;
+    })
+  );
+  return { items: items.map(toBroadcastDto), reach: Object.fromEntries(counts) as BroadcastList['reach'] };
 }
 
 /**
@@ -165,6 +178,7 @@ function toBroadcastDto(broadcast: BroadcastRow | BroadcastDocument): Broadcast 
     id: String(broadcast._id),
     message: broadcast.message,
     buttons: broadcast.buttons as BroadcastButton[],
+    audience: broadcast.audience as BroadcastAudience,
     status: broadcast.status as BroadcastStatus,
     recipientCount: broadcast.recipientCount,
     dmCount: broadcast.dmCount,

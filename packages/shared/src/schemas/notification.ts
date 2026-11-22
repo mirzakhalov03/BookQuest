@@ -39,6 +39,10 @@ export const BROADCAST_BUTTON_LABELS: Record<BroadcastButton, string> = {
 /** callback_data of the feedback button; the bot opens its feedback chat on it. */
 export const FEEDBACK_OPEN_ACTION = 'feedback:open';
 
+/** Who a broadcast goes to. "Registered" means the current quest; admins are never "unregistered". */
+export const BROADCAST_AUDIENCES = ['everyone', 'registered', 'unregistered'] as const;
+export type BroadcastAudience = (typeof BROADCAST_AUDIENCES)[number];
+
 /** What admin submits from the Broadcast screen. */
 export const createBroadcastSchema = z.strictObject({
   message: z
@@ -50,7 +54,8 @@ export const createBroadcastSchema = z.strictObject({
   buttons: z
     .array(z.enum(BROADCAST_BUTTONS))
     .default([])
-    .transform((picked) => BROADCAST_BUTTONS.filter((button) => picked.includes(button)))
+    .transform((picked) => BROADCAST_BUTTONS.filter((button) => picked.includes(button))),
+  audience: z.enum(BROADCAST_AUDIENCES).default('everyone')
 });
 
 export type CreateBroadcastPayload = z.infer<typeof createBroadcastSchema>;
@@ -58,11 +63,12 @@ export type CreateBroadcastPayload = z.infer<typeof createBroadcastSchema>;
 export const BROADCAST_STATUSES = ['sending', 'sent', 'interrupted'] as const;
 export type BroadcastStatus = (typeof BROADCAST_STATUSES)[number];
 
-/** One row in admin's sent-broadcast history. Everyone gets it in-app; `dmCount` of them also on Telegram. */
+/** One row in admin's sent-broadcast history. Its audience gets it in-app; `dmCount` of them also on Telegram. */
 export const broadcastSchema = z.object({
   id: z.string(),
   message: z.string(),
   buttons: z.array(z.enum(BROADCAST_BUTTONS)),
+  audience: z.enum(BROADCAST_AUDIENCES),
   status: z.enum(BROADCAST_STATUSES),
   recipientCount: z.number().int().nonnegative(),
   dmCount: z.number().int().nonnegative(),
@@ -74,10 +80,13 @@ export const broadcastSchema = z.object({
 
 export type Broadcast = z.infer<typeof broadcastSchema>;
 
+/** Who a broadcast would reach: everyone in-app, `telegram` of them by DM too. */
+export interface AudienceReach {
+  people: number;
+  telegram: number;
+}
+
 export interface BroadcastList {
   items: Broadcast[];
-  /** Every user: who a broadcast reaches in-app. */
-  audience: number;
-  /** Users with Telegram linked: who also gets a DM. */
-  dmAudience: number;
+  reach: Record<BroadcastAudience, AudienceReach>;
 }

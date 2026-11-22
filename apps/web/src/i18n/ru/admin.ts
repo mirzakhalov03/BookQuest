@@ -96,17 +96,46 @@ export const admin: typeof En = {
     colNumber: 'Номер',
     colName: 'Имя',
     colContact: 'Контакт',
-    colRegistered: 'Регистрация'
+    colRegistered: 'Регистрация',
+    viewAria: 'Кого показать',
+    viewRegistered: 'Зарегистрированы',
+    viewUnregistered: 'Ещё не зарегистрировались',
+    searchUnregisteredPlaceholder: 'Имя, @ник или телефон',
+    noneUnregisteredTitle: 'Все, кто запустил бота, зарегистрировались',
+    noneUnregisteredBody: 'Здесь появятся те, кто открыл бота или приложение, но не записался.',
+    unregistered: (n) => `Запустили бота, но не зарегистрировались: ${n}`,
+    colStarted: 'Запустил',
+    colLastSeen: 'Был в сети',
+    noHandle: 'Нет @ника',
+    lastSeen: (ago) => `был ${ago}`,
+    blocked: 'Заблокировал бота',
+    blockedHint: 'Бот заблокирован — рассылки не дойдут до него в Telegram.'
   },
   broadcast: {
     sentToast: 'Рассылка отправляется.',
     eyebrow: 'Рассылка',
-    title: 'Сообщение для всех',
+    title: 'Отправить сообщение',
     message: 'Сообщение',
     placeholder: 'Тест откроется завтра в 18:00.',
     reach: (people, telegram) => `Получат: ${people} · в Telegram: ${telegram}`,
-    sendToEveryone: 'Отправить всем',
-    confirmTitle: 'Отправить всем?',
+    audience: 'Кому',
+    audienceOption: { everyone: 'Всем', registered: 'Участникам', unregistered: 'Не записались' },
+    audienceHint: {
+      everyone: 'Всем, кто запускал бота или открывал приложение.',
+      registered: 'Тем, кто зарегистрировался на этот квест.',
+      unregistered: 'Запускали бота, но не зарегистрировались на этот квест.'
+    },
+    sendTo: {
+      everyone: 'Отправить всем',
+      registered: 'Отправить зарегистрированным',
+      unregistered: 'Отправить незарегистрированным'
+    },
+    confirmTitle: {
+      everyone: 'Отправить всем?',
+      registered: 'Отправить зарегистрированным?',
+      unregistered: 'Отправить тем, кто не зарегистрировался?'
+    },
+    emptyAudience: 'В этой группе пока никого нет.',
     sending: 'Отправляем…',
     sendNow: 'Отправить',
     confirmBody: (people, telegram) =>

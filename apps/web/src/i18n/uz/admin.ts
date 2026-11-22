@@ -97,17 +97,46 @@ export const admin: typeof En = {
     colNumber: 'Raqam',
     colName: 'Ism',
     colContact: 'Aloqa',
-    colRegistered: 'Ro‘yxatdan o‘tgan'
+    colRegistered: 'Ro‘yxatdan o‘tgan',
+    viewAria: 'Kimlarni ko‘rsatish',
+    viewRegistered: 'Ro‘yxatdan o‘tganlar',
+    viewUnregistered: 'Hali o‘tmaganlar',
+    searchUnregisteredPlaceholder: 'Ism, @username yoki telefon',
+    noneUnregisteredTitle: 'Botni ishga tushirganlarning barchasi ro‘yxatdan o‘tgan',
+    noneUnregisteredBody: 'Botni yoki ilovani ochib, ro‘yxatdan o‘tmaganlar shu yerda ko‘rinadi.',
+    unregistered: (n) => `${n} kishi botni ishga tushirgan, lekin ro‘yxatdan o‘tmagan`,
+    colStarted: 'Boshlagan',
+    colLastSeen: 'Oxirgi faollik',
+    noHandle: '@username yo‘q',
+    lastSeen: (ago) => `oxirgi marta ${ago}`,
+    blocked: 'Botni bloklagan',
+    blockedHint: 'Botni bloklagan, shuning uchun e’lonlar unga Telegram’da yetib bormaydi.'
   },
   broadcast: {
     sentToast: 'E’lon yuborilmoqda.',
     eyebrow: 'E’lon',
-    title: 'Hammaga xabar yuborish',
+    title: 'Xabar yuborish',
     message: 'Xabar',
     placeholder: 'Test ertaga soat 18:00 da ochiladi.',
     reach: (people, telegram) => `${people} kishiga yetadi · ${telegram} tasi Telegramda`,
-    sendToEveryone: 'Hammaga yuborish',
-    confirmTitle: 'Buni hammaga yuborasizmi?',
+    audience: 'Kimga',
+    audienceOption: { everyone: 'Hammaga', registered: 'O‘tganlarga', unregistered: 'O‘tmaganlarga' },
+    audienceHint: {
+      everyone: 'Botni ishga tushirgan yoki ilovani ochgan hammaga.',
+      registered: 'Shu kvestga ro‘yxatdan o‘tganlarga.',
+      unregistered: 'Botni ishga tushirgan, lekin shu kvestga ro‘yxatdan o‘tmaganlarga.'
+    },
+    sendTo: {
+      everyone: 'Hammaga yuborish',
+      registered: 'Ro‘yxatdan o‘tganlarga yuborish',
+      unregistered: 'Ro‘yxatdan o‘tmaganlarga yuborish'
+    },
+    confirmTitle: {
+      everyone: 'Buni hammaga yuborasizmi?',
+      registered: 'Ro‘yxatdan o‘tganlarga yuborasizmi?',
+      unregistered: 'Ro‘yxatdan o‘tmaganlarga yuborasizmi?'
+    },
+    emptyAudience: 'Bu guruhda hozircha hech kim yo‘q.',
     sending: 'Yuborilmoqda…',
     sendNow: 'Hozir yuborish',
     confirmBody: (people, telegram) =>

@@ -1,4 +1,4 @@
-import type { Interaction, InteractionKind, QuestDateField, QuestPhase } from '@bookquest/shared';
+import type { BroadcastAudience, Interaction, InteractionKind, QuestDateField, QuestPhase } from '@bookquest/shared';
 import { pluralEn } from '../plural';
 
 type MediaType = NonNullable<Interaction['media']>['type'];
@@ -98,18 +98,47 @@ export const admin = {
     colNumber: 'Number',
     colName: 'Name',
     colContact: 'Contact',
-    colRegistered: 'Registered'
+    colRegistered: 'Registered',
+    viewAria: 'Who to show',
+    viewRegistered: 'Registered',
+    viewUnregistered: 'Not registered yet',
+    searchUnregisteredPlaceholder: 'Name, @handle or phone',
+    noneUnregisteredTitle: 'Everyone who started the bot has registered',
+    noneUnregisteredBody: 'People who open the bot or the app without signing up will show here.',
+    unregistered: (n: string) => `${n} started the bot, not registered`,
+    colStarted: 'Started',
+    colLastSeen: 'Last seen',
+    noHandle: 'No @handle',
+    lastSeen: (ago: string) => `seen ${ago}`,
+    blocked: 'Blocked bot',
+    blockedHint: 'They blocked the bot, so broadcasts can’t reach them on Telegram.'
   },
   broadcast: {
     sentToast: 'Broadcast on its way.',
     eyebrow: 'Broadcast',
-    title: 'Message everyone',
+    title: 'Send a message',
     message: 'Message',
     placeholder: 'The quiz opens tomorrow at 18:00.',
     reach: (people: string, telegram: string) =>
       `Reaches ${people} people · ${telegram} on Telegram`,
-    sendToEveryone: 'Send to everyone',
-    confirmTitle: 'Send this to everyone?',
+    audience: 'Send to',
+    audienceOption: {
+      everyone: 'Everyone',
+      registered: 'Registered',
+      unregistered: 'Not registered'
+    } satisfies Record<BroadcastAudience, string>,
+    audienceHint: {
+      everyone: 'Everyone who has started the bot or opened the app.',
+      registered: 'People registered for this quest.',
+      unregistered: 'Started the bot but haven’t registered for this quest.'
+    },
+    sendTo: { everyone: 'Send to everyone', registered: 'Send to registered', unregistered: 'Send to not registered' },
+    confirmTitle: {
+      everyone: 'Send this to everyone?',
+      registered: 'Send this to registered readers?',
+      unregistered: 'Send this to people who haven’t registered?'
+    },
+    emptyAudience: 'No one in this audience yet.',
     sending: 'Sending…',
     sendNow: 'Send now',
     confirmBody: (people: string, telegram: string) =>

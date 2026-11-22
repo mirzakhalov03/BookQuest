@@ -40,6 +40,12 @@ function TelegramCell({ broadcast, t }: { broadcast: Broadcast; t: Copy }) {
   );
 }
 
+/** Only a targeted send is labelled; "everyone" is the default and would be noise on every row. */
+function AudienceTag({ broadcast, t }: { broadcast: Broadcast; t: Copy }) {
+  if (broadcast.audience === 'everyone') return null;
+  return <span className="block text-xs text-taupe">{t.audienceOption[broadcast.audience]}</span>;
+}
+
 /** Click to read the whole message; one line otherwise. */
 function MessageText({ message }: { message: string }) {
   const [full, setFull] = useState(false);
@@ -71,7 +77,10 @@ export function BroadcastHistory({ query }: { query: ReturnType<typeof useBroadc
                 {list.items.map((broadcast) => (
                   <li key={broadcast.id} className="flex flex-col gap-1.5 py-3">
                     <div className="flex items-center gap-3 text-sm">
-                      <span className="flex-1 text-taupe-dim">{formatLongDate(broadcast.createdAt)}</span>
+                      <span className="flex-1 text-taupe-dim">
+                        {formatLongDate(broadcast.createdAt)}
+                        <AudienceTag broadcast={broadcast} t={t} />
+                      </span>
                       <span className="tabular-nums text-taupe">{formatCount(broadcast.recipientCount)}</span>
                       <TelegramCell broadcast={broadcast} t={t} />
                       <StatusChip broadcast={broadcast} t={t} />
@@ -94,7 +103,10 @@ export function BroadcastHistory({ query }: { query: ReturnType<typeof useBroadc
                 <tbody>
                   {list.items.map((broadcast) => (
                     <tr key={broadcast.id} className="border-b border-[color:var(--rule)] align-top last:border-none">
-                      <td className="py-3 pr-3 text-taupe-dim">{formatLongDate(broadcast.createdAt)}</td>
+                      <td className="py-3 pr-3 text-taupe-dim">
+                        {formatLongDate(broadcast.createdAt)}
+                        <AudienceTag broadcast={broadcast} t={t} />
+                      </td>
                       <td className="min-w-0 py-3 pr-3">
                         <MessageText message={broadcast.message} />
                       </td>

@@ -4,7 +4,9 @@ import type {
   InteractionFacets,
   InteractionKind,
   InteractionList,
-  PersonSummary
+  Paginated,
+  PersonSummary,
+  UnregisteredUser
 } from '@bookquest/shared';
 
 /**
@@ -242,4 +244,21 @@ export function mockInteractionFacets(query: URLSearchParams): InteractionFacets
       .map(([command, count]) => ({ command, count }))
       .sort((a, b) => b.count - a.count)
   };
+}
+
+/** The inbox's people, minus the organiser: in the mock nobody who messaged the bot has registered. */
+export function listMockUnregistered(query: URLSearchParams): Paginated<UnregisteredUser> {
+  const term = (query.get('q') ?? '').trim().toLowerCase();
+  const now = Date.now();
+  const items = PEOPLE.filter((person) => person.id !== ADMIN_ID)
+    .map((person, index): UnregisteredUser => ({
+      id: person.id,
+      name: [person.firstName, person.lastName].filter(Boolean).join(' '),
+      contact: person.username ? { method: 'telegram', value: `@${person.username}` } : null,
+      startedAt: new Date(now - (index + 1) * 26 * 60 * MINUTE).toISOString(),
+      lastSeenAt: new Date(now - (index + 1) * 40 * MINUTE).toISOString(),
+      dmBlocked: index === 1
+    }))
+    .filter((user) => !term || `${user.name} ${user.contact?.value ?? ''}`.toLowerCase().includes(term));
+  return { items, page: 1, limit: items.length, total: items.length };
 }

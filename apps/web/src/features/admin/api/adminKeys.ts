@@ -7,6 +7,7 @@ export const adminKeys = {
   all: ['admin'] as const,
   stats: () => [...adminKeys.all, 'stats'] as const,
   participants: (params: object) => [...adminKeys.all, 'participants', params] as const,
+  unregistered: (params: object) => [...adminKeys.all, 'unregistered', params] as const,
   quizzes: () => [...adminKeys.all, 'quizzes'] as const,
   quiz: (id: string) => [...adminKeys.all, 'quizzes', id] as const,
   quizOps: () => [...adminKeys.all, 'quizOps'] as const,

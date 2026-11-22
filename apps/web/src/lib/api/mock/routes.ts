@@ -31,7 +31,7 @@ import type {
   UpdateQuestPayload
 } from '@bookquest/shared';
 import { objectId, questSummary } from './fixtures';
-import { listMockInteractions, mockInteractionFacets } from './interactions';
+import { listMockInteractions, listMockUnregistered, mockInteractionFacets } from './interactions';
 import { buildCertificate, buildResults } from './people';
 import * as quizzes from './quiz';
 import * as play from './quiz-participant';
@@ -603,9 +603,17 @@ function uploadCover(context: Context): Result {
 let outbox: Array<{ broadcast: Broadcast; startedAt: number }> = [];
 const MOCK_SEND_MS = 40;
 
-function audience(): { audience: number; dmAudience: number } {
-  const total = getState().participants.length + 12;
-  return { audience: total, dmAudience: Math.round(total * 0.8) };
+function reach(): BroadcastList['reach'] {
+  const registered = getState().participants.length;
+  const unregistered = listMockUnregistered(new URLSearchParams()).total;
+  // Everyone also counts the organiser, as the real API does.
+  const people = { everyone: registered + unregistered + 1, registered, unregistered };
+  const withTelegram = (n: number) => ({ people: n, telegram: Math.round(n * 0.8) });
+  return {
+    everyone: withTelegram(people.everyone),
+    registered: withTelegram(people.registered),
+    unregistered: withTelegram(people.unregistered)
+  };
 }
 
 /** Progress is derived from elapsed time, so the screen's polling has something to watch. */
@@ -622,7 +630,7 @@ function progressed({ broadcast, startedAt }: (typeof outbox)[number]): Broadcas
 
 function listBroadcasts(context: Context): Result {
   requireAdmin(context);
-  const list: BroadcastList = { items: outbox.slice(0, 20).map(progressed), ...audience() };
+  const list: BroadcastList = { items: outbox.slice(0, 20).map(progressed), reach: reach() };
   return ok(list);
 }
 
@@ -631,11 +639,12 @@ function sendBroadcast(context: Context): Result {
   const parsed = createBroadcastSchema.safeParse(context.body);
   if (!parsed.success) throw validationError(parsed.error.issues);
 
-  const { audience: recipientCount, dmAudience: dmCount } = audience();
+  const { people: recipientCount, telegram: dmCount } = reach()[parsed.data.audience];
   const broadcast: Broadcast = {
     id: objectId(`broadcast:${outbox.length}`),
     message: parsed.data.message,
     buttons: parsed.data.buttons,
+    audience: parsed.data.audience,
     status: 'sending',
     recipientCount,
     dmCount,
@@ -719,6 +728,14 @@ const routes: Route[] = [
   { method: 'POST', path: '/admin/certificates/send', handle: sendCertificates },
 
   { method: 'GET', path: '/admin/participants', handle: adminParticipants },
+  {
+    method: 'GET',
+    path: '/admin/participants/unregistered',
+    handle: (context) => {
+      requireAdmin(context);
+      return ok(listMockUnregistered(context.query));
+    }
+  },
   {
     method: 'GET',
     path: '/admin/interactions/facets',

@@ -7,3 +7,9 @@ export async function listParticipants(req: Request, res: Response): Promise<voi
   const query = req.query as unknown as adminService.ParticipantQuery;
   ok(res, await adminService.listParticipants(query));
 }
+
+/** GET /api/v1/admin/participants/unregistered */
+export async function listUnregistered(req: Request, res: Response): Promise<void> {
+  const query = req.query as unknown as adminService.UnregisteredQuery;
+  ok(res, await adminService.listUnregistered(query));
+}
