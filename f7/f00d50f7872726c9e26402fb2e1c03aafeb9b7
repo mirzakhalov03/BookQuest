@@ -1,0 +1,55 @@
+apps/api/src/controllers/admin/participant.controllers.ts
+  s_5541a6e7483836::t_3616d914c52be5 10-15
+apps/api/src/models/broadcast.model.ts
+  s_5541a6e7483836::t_3004f36c317dc4 1,12-13
+apps/api/src/routes/admin/participant.routes.ts
+  s_5541a6e7483836::t_4c9dbfeaae6153 4,13-18
+apps/api/src/services/admin.services.ts
+  s_5541a6e7483836::t_611bd70ef23276 2,4,14,57-65,82,106-147
+apps/api/src/services/audience.services.ts
+  s_5541a6e7483836::t_6cd96673955fec 1-30
+apps/api/src/services/broadcast.services.ts
+  s_5541a6e7483836::t_8fdbb8e74b177b 3,7,20,53,56-57,65,145,147,149-158,181
+apps/web/src/features/admin/api/adminKeys.ts
+  s_5541a6e7483836::t_c373995c630eb2 10
+apps/web/src/features/admin/api/useAdminUnregistered.ts
+  s_5541a6e7483836::t_259b7181bd7cf5 1-26
+apps/web/src/features/admin/broadcast/components/BroadcastHistory.tsx
+  s_5541a6e7483836::t_c2ea15e1ae3075 43-48,80-83,106-109
+apps/web/src/i18n/en/admin.ts
+  s_5541a6e7483836::t_0155a08c078514 1,101-114,119,124-141
+apps/web/src/i18n/ru/admin.ts
+  s_5541a6e7483836::t_b9b7ac3d672128 99-112,117,121-138
+apps/web/src/i18n/uz/admin.ts
+  s_5541a6e7483836::t_e651fa260632f4 100-113,118,122-139
+apps/web/src/lib/api/mock/interactions.ts
+  s_5541a6e7483836::t_7cbdf09d28ea67 7-9,248-264
+apps/web/src/lib/api/mock/routes.ts
+  s_5541a6e7483836::t_cc53feafb46059 34,606-616,633,642,647,731-738
+packages/shared/src/schemas/notification.ts
+  s_5541a6e7483836::t_7b100869806c69 42-45,57-58,66,71,83-88,91
+apps/web/src/features/admin/ParticipantsPage.tsx
+  s_5541a6e7483836::t_10b184be178371 1,3-4,9,14,19,25-27,33-35,39,41-45,51-60,63,69,71-72,77-109,111-114,117-118,123-156
+apps/web/src/features/admin/broadcast/BroadcastPage.tsx
+  s_5541a6e7483836::t_dd2d07a3c8a9c2 3,17,32,43-45,50,104-105,112,116-121,130,145
+apps/web/src/features/admin/broadcast/components/AudiencePicker.tsx
+  s_5541a6e7483836::t_ffe7b1928c9e0b 1-26
+apps/web/src/features/admin/components/UnregisteredTable.tsx
+  s_5541a6e7483836::t_accc0cd11de118 1-84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "f7f00d50f7872726c9e26402fb2e1c03aafeb9b7",
+  "prompts": {},
+  "sessions": {
+    "s_5541a6e7483836": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "02f94d71-759b-44f8-aad6-973692f2e90d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
