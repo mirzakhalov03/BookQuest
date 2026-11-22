@@ -1,0 +1,59 @@
+apps/api/src/controllers/admin/broadcast.controllers.ts
+  s_c14537e68ef6bf::t_a40e56b6dcbb68 9
+apps/api/src/models/broadcast.model.ts
+  s_c14537e68ef6bf::t_d2849ef6d93a4e 1,11
+apps/api/src/services/broadcast.services.ts
+  s_c14537e68ef6bf::t_40a7ce7cbbd57c 2-10,14,17,31-42,49-52,60,81,85-90,99,104,167
+apps/api/src/utils/telegram-send.ts
+  s_c14537e68ef6bf::t_70930438b4f45c 4-8,23,32-33
+apps/bot/src/bot.ts
+  s_c14537e68ef6bf::t_9a55b654ce1895 3,45
+apps/bot/src/handlers/feedback.ts
+  s_c14537e68ef6bf::t_a2957acd92576d 14,16-17
+apps/bot/src/texts.ts
+  s_c14537e68ef6bf::t_fa0632a2ed84ca 1-2,48,71
+apps/web/src/features/admin/broadcast/BroadcastPage.tsx
+  s_c14537e68ef6bf::t_c526f0cdddce51 3,16,29-30,46,100-102,132
+apps/web/src/features/admin/broadcast/components/ButtonPicker.tsx
+  s_c14537e68ef6bf::t_7fcc125125bc68 1-45
+apps/web/src/features/admin/broadcast/components/MessagePreview.tsx
+  s_c14537e68ef6bf::t_a455cceaa94ab0 1,4-8,10,15-28
+apps/web/src/i18n/en/admin.ts
+  s_c14537e68ef6bf::t_656c68f90faa58 118-119
+apps/web/src/i18n/ru/admin.ts
+  s_c14537e68ef6bf::t_eadccf9e372b8b 115-116
+apps/web/src/i18n/uz/admin.ts
+  s_c14537e68ef6bf::t_cd5d91fa5ea9a0 116-117
+apps/web/src/lib/api/mock/routes.ts
+  s_c14537e68ef6bf::t_6a5052cad4b2c2 638
+packages/shared/src/schemas/notification.ts
+  s_c14537e68ef6bf::t_1b8a615efddfa1 29-41,48-53,65
+apps/api/src/validators/admin.validators.ts
+  s_5541a6e7483836::t_6e078f05b5e588 22-28
+packages/shared/src/schemas/admin.ts
+  s_5541a6e7483836::t_11fd41a0f914c0 4,102-115
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "a00c8ef9ab8d9930feeb23fdd425da0ad42d80c9",
+  "prompts": {},
+  "sessions": {
+    "s_5541a6e7483836": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "02f94d71-759b-44f8-aad6-973692f2e90d",
+        "model": "unknown"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    },
+    "s_c14537e68ef6bf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bbd0f371-151e-4bab-9c73-1bc0186b91d2",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
