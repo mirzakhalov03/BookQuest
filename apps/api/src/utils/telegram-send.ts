@@ -1,6 +1,11 @@
 import { env } from '../config/env.js';
 import { logger } from '../config/logger.js';
 
+/** Telegram's reply_markup for inline buttons: rows of buttons. */
+export interface InlineKeyboard {
+  inline_keyboard: Array<Array<{ text: string } & ({ web_app: { url: string } } | { callback_data: string })>>;
+}
+
 /** `blocked`: the user stopped the bot or deleted their account (403); retrying is pointless. */
 export type SendOutcome =
   | { status: 'sent' }
@@ -15,7 +20,7 @@ export type SendOutcome =
 export async function sendTelegramMessage(
   telegramUserId: string,
   text: string,
-  options: { html?: boolean } = {}
+  options: { html?: boolean; replyMarkup?: InlineKeyboard } = {}
 ): Promise<SendOutcome> {
   try {
     const response = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
@@ -24,7 +29,8 @@ export async function sendTelegramMessage(
       body: JSON.stringify({
         chat_id: telegramUserId,
         text,
-        ...(options.html ? { parse_mode: 'HTML', link_preview_options: { is_disabled: true } } : {})
+        ...(options.html ? { parse_mode: 'HTML', link_preview_options: { is_disabled: true } } : {}),
+        ...(options.replyMarkup ? { reply_markup: options.replyMarkup } : {})
       }),
       // A hung connection would stall its worker; the timeout lands in the catch as one failed send.
       signal: AbortSignal.timeout(10_000)

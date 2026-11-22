@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { QuestPhase } from '../constants/quest.js';
 import { QUIZ_DISTRIBUTIONS } from '../constants/quiz.js';
+import { contactSchema } from './participant.js';
 import { bookGuidesSchema, bookResourceSchema, bookSchema, questSchema } from './quest.js';
 import { quizConfigInputSchema } from './quiz.js';
 
@@ -97,6 +98,20 @@ export const adminQuestSchema = questSchema.extend({
 });
 
 export type AdminQuest = z.infer<typeof adminQuestSchema>;
+
+/** Someone who started the bot or opened the app but hasn't registered for the current quest. */
+export const unregisteredUserSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  /** Their @handle or phone; null when Telegram gave us neither. */
+  contact: contactSchema.nullable(),
+  startedAt: z.string(),
+  lastSeenAt: z.string().nullable(),
+  /** Blocked the bot, so a broadcast can't DM them. */
+  dmBlocked: z.boolean()
+});
+
+export type UnregisteredUser = z.infer<typeof unregisteredUserSchema>;
 
 /** What the admin dashboard reads. */
 export interface AdminStats {

@@ -113,6 +113,8 @@ export const admin: typeof En = {
     confirmBody: (people, telegram) =>
       `Xabar ilovada ${people} kishiga yetadi, ulardan ${telegram} tasiga Telegramda ham. Uni qaytarib bo‘lmaydi.`,
     inTelegram: 'Telegramda',
+    buttons: 'Tugmalar',
+    buttonsHint: 'Telegramda xabar ostida chiqadi.',
     sent: 'Yuborilganlar',
     outboxLoading: 'Yuborilganlar ochilmoqda…',
     nothingSent: 'Hali hech narsa yuborilmagan.',

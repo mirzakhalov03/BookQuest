@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLocation } from 'react-router';
-import { BROADCAST_MAX_LENGTH } from '@bookquest/shared';
+import { BROADCAST_MAX_LENGTH, type BroadcastButton } from '@bookquest/shared';
 import { AdminScreen } from '@/layouts/AdminLayout';
 import { TextArea } from '@/components/ui/TextArea';
 import { Button } from '@/components/ui/Button';
@@ -13,6 +13,7 @@ import { useSendBroadcast } from '../api/useSendBroadcast';
 import { AdminPageHeader } from '../components/AdminPageHeader';
 import { BroadcastHistory } from './components/BroadcastHistory';
 import { MessagePreview } from './components/MessagePreview';
+import { ButtonPicker } from './components/ButtonPicker';
 import { broadcastSuggestions } from './suggestions';
 import { useT } from '@/i18n';
 import { errorMessage } from '@/lib/api/errorMessage';
@@ -25,6 +26,8 @@ export interface BroadcastLocationState {
 export function BroadcastPage() {
   const location = useLocation();
   const [message, setMessage] = useState(() => (location.state as BroadcastLocationState | null)?.draft ?? '');
+  // Most broadcasts point people into the app, so that button starts on.
+  const [buttons, setButtons] = useState<BroadcastButton[]>(['openApp']);
   const [confirming, setConfirming] = useState(false);
   const broadcasts = useBroadcasts();
   const quest = useAdminCurrentQuest();
@@ -40,7 +43,7 @@ export function BroadcastPage() {
 
   function confirmSend() {
     send.mutate(
-      { message: trimmed },
+      { message: trimmed, buttons },
       {
         onSuccess: () => {
           setMessage('');
@@ -94,7 +97,9 @@ export function BroadcastPage() {
           message={send.isError ? errorMessage(send.error) : undefined}
         />
 
-        {trimmed && <MessagePreview message={trimmed} />}
+        <ButtonPicker value={buttons} onChange={setButtons} />
+
+        {trimmed && <MessagePreview message={trimmed} buttons={buttons} />}
 
         {reach && (
           <p className="m-0 text-sm text-taupe">
@@ -124,7 +129,7 @@ export function BroadcastPage() {
           </>
         }
       >
-        <MessagePreview message={trimmed} />
+        <MessagePreview message={trimmed} buttons={buttons} />
         {reach && (
           <p className="m-0 text-sm text-taupe">
             {b.confirmBody(formatCount(reach.audience), formatCount(reach.dmAudience))}

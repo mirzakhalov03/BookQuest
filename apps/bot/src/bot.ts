@@ -1,5 +1,6 @@
 import { Composer, Telegraf, type Context } from 'telegraf';
 import { message } from 'telegraf/filters';
+import { FEEDBACK_OPEN_ACTION } from '@bookquest/shared';
 import { env } from './config/env.js';
 import { logger } from './config/logger.js';
 import { handleStart } from './handlers/start.js';
@@ -41,6 +42,7 @@ async function start(): Promise<void> {
   privateChat.hears(TEXTS.aboutButton, handleAbout);
   if (feedbackEnabled) {
     privateChat.hears(TEXTS.feedbackButton, handleFeedbackOpen);
+    privateChat.action(FEEDBACK_OPEN_ACTION, handleFeedbackOpen);
     privateChat.hears(TEXTS.feedbackExitButton, handleFeedbackClose);
     privateChat.on('message', handleFeedbackMessage);
   }

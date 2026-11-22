@@ -26,13 +26,31 @@ export interface NotificationFeed {
 /** One cap, read by the schema and the composer's counter. */
 export const BROADCAST_MAX_LENGTH = 1000;
 
+/** Inline buttons admin can attach under a broadcast's Telegram DM, shown in this order. */
+export const BROADCAST_BUTTONS = ['openApp', 'feedback'] as const;
+export type BroadcastButton = (typeof BROADCAST_BUTTONS)[number];
+
+/** Labels as they appear in Telegram. One copy, so the bot, the API and the admin preview agree. */
+export const BROADCAST_BUTTON_LABELS: Record<BroadcastButton, string> = {
+  openApp: '📖 BookQuestni ochish',
+  feedback: '💬 Savol va takliflar'
+};
+
+/** callback_data of the feedback button; the bot opens its feedback chat on it. */
+export const FEEDBACK_OPEN_ACTION = 'feedback:open';
+
 /** What admin submits from the Broadcast screen. */
 export const createBroadcastSchema = z.strictObject({
   message: z
     .string()
     .trim()
     .min(1, 'Say something.')
-    .max(BROADCAST_MAX_LENGTH, `Keep it under ${BROADCAST_MAX_LENGTH} characters.`)
+    .max(BROADCAST_MAX_LENGTH, `Keep it under ${BROADCAST_MAX_LENGTH} characters.`),
+  // Deduped and put in canonical order, so the keyboard never depends on tap order.
+  buttons: z
+    .array(z.enum(BROADCAST_BUTTONS))
+    .default([])
+    .transform((picked) => BROADCAST_BUTTONS.filter((button) => picked.includes(button)))
 });
 
 export type CreateBroadcastPayload = z.infer<typeof createBroadcastSchema>;
@@ -44,6 +62,7 @@ export type BroadcastStatus = (typeof BROADCAST_STATUSES)[number];
 export const broadcastSchema = z.object({
   id: z.string(),
   message: z.string(),
+  buttons: z.array(z.enum(BROADCAST_BUTTONS)),
   status: z.enum(BROADCAST_STATUSES),
   recipientCount: z.number().int().nonnegative(),
   dmCount: z.number().int().nonnegative(),

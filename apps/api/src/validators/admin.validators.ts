@@ -22,6 +22,13 @@ export const adminParticipantQuery = z.object({
   limit: z.coerce.number().int().positive().max(200).default(50)
 });
 
+export const adminUnregisteredQuery = z.object({
+  /** Matched against name, @handle or phone. */
+  q: z.string().trim().max(80).optional(),
+  page: z.coerce.number().int().positive().default(1),
+  limit: z.coerce.number().int().positive().max(200).default(50)
+});
+
 export const createQuestBody = createQuestSchema;
 export const updateQuestBody = updateQuestSchema;
 export const createBroadcastBody = createBroadcastSchema;

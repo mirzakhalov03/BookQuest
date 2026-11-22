@@ -1,4 +1,4 @@
-import { BROADCAST_STATUSES } from '@bookquest/shared';
+import { BROADCAST_BUTTONS, BROADCAST_STATUSES } from '@bookquest/shared';
 import { Schema, model, type InferSchemaType, type HydratedDocument } from 'mongoose';
 
 /**
@@ -8,6 +8,7 @@ import { Schema, model, type InferSchemaType, type HydratedDocument } from 'mong
 const broadcastSchema = new Schema(
   {
     message: { type: String, required: true, trim: true },
+    buttons: { type: [{ type: String, enum: BROADCAST_BUTTONS }], default: [] },
     createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     recipientCount: { type: Number, required: true, min: 0 },
     // Default 'sent', not 'sending': rows written before this field existed were delivered in-request.

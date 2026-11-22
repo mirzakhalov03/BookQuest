@@ -1,11 +1,20 @@
 import type { Types } from 'mongoose';
-import type { Broadcast, BroadcastList, BroadcastStatus } from '@bookquest/shared';
+import {
+  BROADCAST_BUTTON_LABELS,
+  FEEDBACK_OPEN_ACTION,
+  type Broadcast,
+  type BroadcastButton,
+  type BroadcastList,
+  type BroadcastStatus,
+  type CreateBroadcastPayload
+} from '@bookquest/shared';
 import { UserModel } from '../models/user.model.js';
 import { BroadcastModel, type BroadcastAttributes, type BroadcastDocument } from '../models/broadcast.model.js';
 import { NotificationModel } from '../models/notification.model.js';
-import { sendTelegramMessage } from '../utils/telegram-send.js';
+import { sendTelegramMessage, type InlineKeyboard } from '../utils/telegram-send.js';
 import { createRateGate } from '../utils/rate-gate.js';
 import { logger } from '../config/logger.js';
+import { webAppUrl } from '../config/env.js';
 import type { UserDocument } from '../models/user.model.js';
 
 const HISTORY_LIMIT = 20;
@@ -19,13 +28,28 @@ const MAX_PER_SECOND = 25;
 /** Who can be DMed: Telegram linked and not known to have blocked the bot. */
 const DM_REACHABLE = { telegramUserId: { $type: 'string' as const }, dmBlockedAt: null };
 
+// One per row: full-width buttons read as actions, not as a toolbar.
+function keyboardFor(buttons: BroadcastButton[]): InlineKeyboard | undefined {
+  if (buttons.length === 0) return undefined;
+  return {
+    inline_keyboard: buttons.map((button) => [
+      button === 'openApp'
+        ? { text: BROADCAST_BUTTON_LABELS.openApp, web_app: { url: webAppUrl } }
+        : { text: BROADCAST_BUTTON_LABELS.feedback, callback_data: FEEDBACK_OPEN_ACTION }
+    ])
+  };
+}
+
 /**
  * Writes the record and every in-app notification, then answers. DMs go out
  * after the response — at 1,000+ users they take minutes, longer than any
  * proxy will hold a request. The API is a long-running process, so the loop
  * outlives the request; `GET /admin/broadcasts` reports its progress.
  */
-export async function sendBroadcast(message: string, createdBy: UserDocument): Promise<Broadcast> {
+export async function sendBroadcast(
+  { message, buttons }: CreateBroadcastPayload,
+  createdBy: UserDocument
+): Promise<Broadcast> {
   const recipients = await UserModel.find({}, { _id: 1, telegramUserId: 1, dmBlockedAt: 1 }).lean();
   const dmTargets = recipients.flatMap((recipient) =>
     recipient.telegramUserId && !recipient.dmBlockedAt ? [recipient.telegramUserId] : []
@@ -33,6 +57,7 @@ export async function sendBroadcast(message: string, createdBy: UserDocument): P
 
   const broadcast = await BroadcastModel.create({
     message,
+    buttons,
     createdBy: createdBy._id,
     status: 'sending',
     recipientCount: recipients.length,
@@ -53,11 +78,16 @@ export async function sendBroadcast(message: string, createdBy: UserDocument): P
   }
 
   // deliver() handles its own errors; this keeps any slip from becoming an unhandled rejection, which kills Node.
-  void deliver(broadcast._id, dmTargets, message).catch(() => undefined);
+  void deliver(broadcast._id, dmTargets, message, keyboardFor(buttons)).catch(() => undefined);
   return toBroadcastDto(broadcast);
 }
 
-async function deliver(broadcastId: Types.ObjectId, targets: string[], message: string): Promise<void> {
+async function deliver(
+  broadcastId: Types.ObjectId,
+  targets: string[],
+  message: string,
+  replyMarkup?: InlineKeyboard
+): Promise<void> {
   const gate = createRateGate(MAX_PER_SECOND);
   const blocked: string[] = [];
   let sentCount = 0;
@@ -66,12 +96,12 @@ async function deliver(broadcastId: Types.ObjectId, targets: string[], message: 
 
   async function sendOne(target: string): Promise<void> {
     await gate.wait();
-    let outcome = await sendTelegramMessage(target, message);
+    let outcome = await sendTelegramMessage(target, message, { replyMarkup });
     if (outcome.status === 'rate-limited') {
       // Retried once; the pause holds back every worker, not just this one.
       gate.pause(outcome.retryAfterMs);
       await gate.wait();
-      outcome = await sendTelegramMessage(target, message);
+      outcome = await sendTelegramMessage(target, message, { replyMarkup });
     }
 
     if (outcome.status === 'sent') sentCount += 1;
@@ -134,6 +164,7 @@ function toBroadcastDto(broadcast: BroadcastRow | BroadcastDocument): Broadcast 
   return {
     id: String(broadcast._id),
     message: broadcast.message,
+    buttons: broadcast.buttons as BroadcastButton[],
     status: broadcast.status as BroadcastStatus,
     recipientCount: broadcast.recipientCount,
     dmCount: broadcast.dmCount,

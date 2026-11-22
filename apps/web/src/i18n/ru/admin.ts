@@ -112,6 +112,8 @@ export const admin: typeof En = {
     confirmBody: (people, telegram) =>
       `Сообщение получат ${people} человек в приложении, из них ${telegram} — ещё и в Telegram. Отменить отправку нельзя.`,
     inTelegram: 'В Telegram',
+    buttons: 'Кнопки',
+    buttonsHint: 'Показываются под сообщением в Telegram.',
     sent: 'Отправленные',
     outboxLoading: 'Открываем отправленные…',
     nothingSent: 'Пока ничего не отправлено.',

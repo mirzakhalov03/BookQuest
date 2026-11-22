@@ -11,7 +11,10 @@ import { react } from '../lib/react.js';
 import { feedbackKeyboard, feedbackReplyKeyboard, mainKeyboard } from '../keyboards.js';
 import { TEXTS } from '../texts.js';
 
+/** From the reply-keyboard button or a broadcast's inline one; same chat either way. */
 export async function handleFeedbackOpen(ctx: Context): Promise<void> {
+  // An unanswered callback leaves the button spinning.
+  if (ctx.callbackQuery) await ctx.answerCbQuery();
   if (!ctx.from) return;
   openFeedbackSession(ctx.from.id);
   await ctx.reply(TEXTS.feedbackIntro, feedbackKeyboard);

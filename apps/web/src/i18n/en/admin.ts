@@ -115,6 +115,8 @@ export const admin = {
     confirmBody: (people: string, telegram: string) =>
       `It reaches ${people} people in the app, ${telegram} of them on Telegram too. It can't be unsent.`,
     inTelegram: 'In Telegram',
+    buttons: 'Buttons',
+    buttonsHint: 'Shown under the message in Telegram.',
     sent: 'Sent',
     outboxLoading: 'Opening the outbox…',
     nothingSent: 'Nothing sent yet.',

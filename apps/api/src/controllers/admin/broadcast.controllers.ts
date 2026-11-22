@@ -6,8 +6,7 @@ import { ok } from '../../utils/respond.js';
 
 /** POST /api/v1/admin/broadcasts — 202: accepted, delivery continues in the background. */
 export async function createBroadcast(req: Request, res: Response): Promise<void> {
-  const { message } = req.body as CreateBroadcastPayload;
-  const broadcast = await broadcastService.sendBroadcast(message, currentUser(req));
+  const broadcast = await broadcastService.sendBroadcast(req.body as CreateBroadcastPayload, currentUser(req));
   ok(res, broadcast, 202);
 }
 

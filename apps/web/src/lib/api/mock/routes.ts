@@ -635,6 +635,7 @@ function sendBroadcast(context: Context): Result {
   const broadcast: Broadcast = {
     id: objectId(`broadcast:${outbox.length}`),
     message: parsed.data.message,
+    buttons: parsed.data.buttons,
     status: 'sending',
     recipientCount,
     dmCount,

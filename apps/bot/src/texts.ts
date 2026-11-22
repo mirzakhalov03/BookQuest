@@ -1,3 +1,5 @@
+import { BROADCAST_BUTTON_LABELS } from '@bookquest/shared';
+
 /** Every word the bot says. Uzbek only by design; the Mini App owns multilingual. HTML where noted. */
 export const TEXTS = {
   // HTML; the name arrives already escaped.
@@ -43,7 +45,7 @@ export const TEXTS = {
     'Savollar bo‘lsa — «💬 Savol va takliflar» tugmasi orqali bizga yozing.'
   ].join('\n'),
 
-  openApp: '📖 BookQuestni ochish',
+  openApp: BROADCAST_BUTTON_LABELS.openApp,
   menuButton: 'Ochish',
   fallback: 'Hammasi endi ilova ichida.',
   fallbackWithFeedback:
@@ -66,7 +68,7 @@ export const TEXTS = {
   ].join('\n'),
 
   // Feedback chat — what the participant sees.
-  feedbackButton: '💬 Savol va takliflar',
+  feedbackButton: BROADCAST_BUTTON_LABELS.feedback,
   feedbackExitButton: '⬅️ Orqaga',
   feedbackIntro:
     'Savolingiz, taklifingiz yoki biror xatoni payqagan bo‘lsangiz — shu yerga yozing. ' +
