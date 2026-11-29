@@ -4,6 +4,7 @@ import mongoose from 'mongoose';
 import { COVER_MESSAGES, type CoverUpload } from '@bookquest/shared';
 import { publicApiUrl } from '../config/env.js';
 import { logger } from '../config/logger.js';
+import { BroadcastModel } from '../models/broadcast.model.js';
 import { QuestModel } from '../models/quest.model.js';
 import { ApiError } from '../utils/api-error.js';
 import { detectImageType } from '../utils/image-type.js';
@@ -59,6 +60,14 @@ export async function openCover(id: string) {
   };
 }
 
+/** An upload's bytes, for handing it on elsewhere — a broadcast photo to Telegram. */
+export async function readCover(id: string): Promise<{ bytes: Buffer; contentType: string }> {
+  const cover = await openCover(id);
+  const chunks: Buffer[] = [];
+  for await (const chunk of cover.stream) chunks.push(chunk as Buffer);
+  return { bytes: Buffer.concat(chunks), contentType: cover.contentType };
+}
+
 /** What goes in the database: our covers as a path, pasted external URLs untouched. */
 export function toStoredCoverUrl(url: string | null | undefined): string | null {
   if (!url) return null;
@@ -81,7 +90,7 @@ export function coverIdFromUrl(url: string | null | undefined): string | null {
 
 /** Deletes uploads no quest references once they are old enough to be abandoned. Returns how many went. */
 export async function sweepOrphanCovers(now = Date.now()): Promise<number> {
-  // Covers, prize photos and certificate designs share the bucket, so all protect their files.
+  // Covers, prize photos, certificate designs and broadcast photos share the bucket, so all protect their files.
   const quests = await QuestModel.find(
     {
       $or: [
@@ -93,16 +102,19 @@ export async function sweepOrphanCovers(now = Date.now()): Promise<number> {
     },
     'book.coverUrl prizes.photoUrl certificateDesigns'
   ).lean();
+  // Sent broadcasts keep their photo for good: the feed still shows it.
+  const broadcastPhotos = await BroadcastModel.distinct('photoUrl', { photoUrl: { $type: 'string' } });
   // Any origin counts, so a row saved under an old domain (not yet migrated) still protects its file.
   const referenced = new Set(
-    quests.flatMap((quest) =>
-      [
+    [
+      ...quests.flatMap((quest) => [
         quest.book?.coverUrl,
         quest.prizes?.photoUrl,
         quest.certificateDesigns?.winner,
         quest.certificateDesigns?.participant
-      ].map((url) => COVER_ID_ANY_ORIGIN.exec(url ?? '')?.[1])
-    )
+      ]),
+      ...broadcastPhotos
+    ].map((url) => COVER_ID_ANY_ORIGIN.exec(url ?? '')?.[1])
   );
 
   const stale = await coversBucket()

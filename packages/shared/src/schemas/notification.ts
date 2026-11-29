@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { FORMAT_MAX_ENTITIES, formatEntitySchema, normalizeFormatted } from './formatted-text.js';
 
 export const NOTIFICATION_KINDS = ['broadcast', 'system'] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
@@ -9,6 +10,10 @@ export const notificationSchema = z.object({
   kind: z.enum(NOTIFICATION_KINDS),
   title: z.string(),
   body: z.string(),
+  entities: z.array(formatEntitySchema),
+  photoUrl: z.string().nullable(),
+  /** Telegram's `show_caption_above_media`: the text sits above the photo. */
+  captionAbove: z.boolean(),
   readAt: z.string().nullable(),
   createdAt: z.string()
 });
@@ -23,7 +28,7 @@ export interface NotificationFeed {
   unreadCount: number;
 }
 
-/** One cap, read by the schema and the composer's counter. */
+/** One cap, read by the schema and the composer's counter. Under Telegram's 1,024 photo-caption limit, so any message can ride a photo. */
 export const BROADCAST_MAX_LENGTH = 1000;
 
 /** Inline buttons admin can attach under a broadcast's Telegram DM, shown in this order. */
@@ -44,20 +49,33 @@ export const BROADCAST_AUDIENCES = ['everyone', 'registered', 'unregistered'] as
 export type BroadcastAudience = (typeof BROADCAST_AUDIENCES)[number];
 
 /** What admin submits from the Broadcast screen. */
-export const createBroadcastSchema = z.strictObject({
-  message: z
-    .string()
-    .trim()
-    .min(1, 'Say something.')
-    .max(BROADCAST_MAX_LENGTH, `Keep it under ${BROADCAST_MAX_LENGTH} characters.`),
-  // Deduped and put in canonical order, so the keyboard never depends on tap order.
-  buttons: z
-    .array(z.enum(BROADCAST_BUTTONS))
-    .default([])
-    .transform((picked) => BROADCAST_BUTTONS.filter((button) => picked.includes(button))),
-  audience: z.enum(BROADCAST_AUDIENCES).default('everyone')
-});
+export const createBroadcastSchema = z
+  .strictObject({
+    message: z.string(),
+    entities: z.array(formatEntitySchema).max(FORMAT_MAX_ENTITIES, 'Too much formatting.').default([]),
+    // One of our own uploads (POST /admin/covers); the API rejects anything else.
+    photoUrl: z.url().nullable().default(null),
+    captionAbove: z.boolean().default(false),
+    // Deduped and put in canonical order, so the keyboard never depends on tap order.
+    buttons: z
+      .array(z.enum(BROADCAST_BUTTONS))
+      .default([])
+      .transform((picked) => BROADCAST_BUTTONS.filter((button) => picked.includes(button))),
+    audience: z.enum(BROADCAST_AUDIENCES).default('everyone')
+  })
+  // Trimming shifts every range, so text and entities are normalised together.
+  .transform(({ message, entities, ...rest }) => {
+    const { text, entities: normalized } = normalizeFormatted(message, entities);
+    return { ...rest, message: text, entities: normalized };
+  })
+  .superRefine(({ message }, ctx) => {
+    if (message.length === 0) ctx.addIssue({ code: 'custom', path: ['message'], message: 'Say something.' });
+    if (message.length > BROADCAST_MAX_LENGTH) {
+      ctx.addIssue({ code: 'custom', path: ['message'], message: `Keep it under ${BROADCAST_MAX_LENGTH} characters.` });
+    }
+  });
 
+export type CreateBroadcastInput = z.input<typeof createBroadcastSchema>;
 export type CreateBroadcastPayload = z.infer<typeof createBroadcastSchema>;
 
 export const BROADCAST_STATUSES = ['sending', 'sent', 'interrupted'] as const;
@@ -67,6 +85,9 @@ export type BroadcastStatus = (typeof BROADCAST_STATUSES)[number];
 export const broadcastSchema = z.object({
   id: z.string(),
   message: z.string(),
+  entities: z.array(formatEntitySchema),
+  photoUrl: z.string().nullable(),
+  captionAbove: z.boolean(),
   buttons: z.array(z.enum(BROADCAST_BUTTONS)),
   audience: z.enum(BROADCAST_AUDIENCES),
   status: z.enum(BROADCAST_STATUSES),

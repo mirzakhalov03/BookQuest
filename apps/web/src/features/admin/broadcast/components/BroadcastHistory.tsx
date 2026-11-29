@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { ImageIcon } from 'lucide-react';
+import { FormattedText } from '@/components/FormattedText';
 import type { Broadcast } from '@bookquest/shared';
 import { formatCount, formatLongDate } from '@/lib/format';
 import type { useBroadcasts } from '../../api/useBroadcasts';
@@ -46,17 +48,22 @@ function AudienceTag({ broadcast, t }: { broadcast: Broadcast; t: Copy }) {
   return <span className="block text-xs text-taupe">{t.audienceOption[broadcast.audience]}</span>;
 }
 
-/** Click to read the whole message; one line otherwise. */
-function MessageText({ message }: { message: string }) {
+/** Click to read the whole message, formatted; one plain line otherwise. A photo shows as an icon. */
+function MessageText({ broadcast }: { broadcast: Broadcast }) {
   const [full, setFull] = useState(false);
   return (
     <button
       type="button"
       onClick={() => setFull((v) => !v)}
       aria-expanded={full}
-      className={`block w-full text-left text-paper-dim hover:text-paper ${full ? 'whitespace-pre-wrap' : 'truncate'}`}
+      className="flex w-full min-w-0 items-start gap-1.5 text-left text-paper-dim hover:text-paper"
     >
-      {message}
+      {broadcast.photoUrl && <ImageIcon aria-hidden className="mt-[0.2em] h-3.5 w-3.5 shrink-0" />}
+      {full ? (
+        <FormattedText text={broadcast.message} entities={broadcast.entities} className="min-w-0" />
+      ) : (
+        <span className="min-w-0 truncate">{broadcast.message}</span>
+      )}
     </button>
   );
 }
@@ -85,7 +92,7 @@ export function BroadcastHistory({ query }: { query: ReturnType<typeof useBroadc
                       <TelegramCell broadcast={broadcast} t={t} />
                       <StatusChip broadcast={broadcast} t={t} />
                     </div>
-                    <MessageText message={broadcast.message} />
+                    <MessageText broadcast={broadcast} />
                   </li>
                 ))}
               </ul>
@@ -108,7 +115,7 @@ export function BroadcastHistory({ query }: { query: ReturnType<typeof useBroadc
                         <AudienceTag broadcast={broadcast} t={t} />
                       </td>
                       <td className="min-w-0 py-3 pr-3">
-                        <MessageText message={broadcast.message} />
+                        <MessageText broadcast={broadcast} />
                       </td>
                       <td className="py-3 pr-3 text-right tabular-nums text-paper-dim">
                         {formatCount(broadcast.recipientCount)}

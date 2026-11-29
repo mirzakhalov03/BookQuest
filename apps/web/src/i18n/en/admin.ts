@@ -1,4 +1,4 @@
-import type { BroadcastAudience, Interaction, InteractionKind, QuestDateField, QuestPhase } from '@bookquest/shared';
+import type { BroadcastAudience, Interaction, InteractionKind, QuestDateField, QuestPhase, FormatType } from '@bookquest/shared';
 import { pluralEn } from '../plural';
 
 type MediaType = NonNullable<Interaction['media']>['type'];
@@ -146,6 +146,19 @@ export const admin = {
     inTelegram: 'In Telegram',
     buttons: 'Buttons',
     buttonsHint: 'Shown under the message in Telegram.',
+    formatting: 'Formatting',
+    format: { bold: 'Bold', italic: 'Italic' } satisfies Record<FormatType, string>,
+    photo: {
+      title: 'Photo',
+      alt: 'Photo for the post',
+      choose: 'Add a photo (optional)',
+      replace: 'Replace photo',
+      view: 'View photo',
+      remove: 'Remove photo'
+    },
+    captionPosition: 'Text position',
+    captionBelow: 'Below the photo',
+    captionAbove: 'Above the photo',
     sent: 'Sent',
     outboxLoading: 'Opening the outbox…',
     nothingSent: 'Nothing sent yet.',

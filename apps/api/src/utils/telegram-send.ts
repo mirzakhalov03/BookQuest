@@ -1,3 +1,4 @@
+import type { FormatEntity } from '@bookquest/shared';
 import { env } from '../config/env.js';
 import { logger } from '../config/logger.js';
 
@@ -6,12 +7,25 @@ export interface InlineKeyboard {
   inline_keyboard: Array<Array<{ text: string } & ({ web_app: { url: string } } | { callback_data: string })>>;
 }
 
-/** `blocked`: the user stopped the bot or deleted their account (403); retrying is pointless. */
+/**
+ * `blocked`: the user stopped the bot or deleted their account (403); retrying is pointless.
+ * `fileId`: on a photo send, Telegram's id for the uploaded file — later sends can pass it instead of the bytes.
+ */
 export type SendOutcome =
-  | { status: 'sent' }
+  | { status: 'sent'; fileId?: string }
   | { status: 'rate-limited'; retryAfterMs: number }
   | { status: 'blocked' }
   | { status: 'failed' };
+
+/** Bytes upload the file; a `fileId` from an earlier send reuses it without uploading again. */
+export type TelegramPhoto = { fileId: string } | { bytes: Buffer; contentType: string; fileName: string };
+
+interface SendOptions {
+  /** Telegram's MessageEntity ranges; ignored when `html` is set (Telegram accepts one or the other). */
+  entities?: readonly FormatEntity[];
+  html?: boolean;
+  replyMarkup?: InlineKeyboard;
+}
 
 /**
  * The API holds the bot token, so sending never needs apps/bot. Never throws:
@@ -20,7 +34,7 @@ export type SendOutcome =
 export async function sendTelegramMessage(
   telegramUserId: string,
   text: string,
-  options: { html?: boolean; replyMarkup?: InlineKeyboard } = {}
+  options: SendOptions = {}
 ): Promise<SendOutcome> {
   try {
     const response = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
@@ -30,6 +44,7 @@ export async function sendTelegramMessage(
         chat_id: telegramUserId,
         text,
         ...(options.html ? { parse_mode: 'HTML', link_preview_options: { is_disabled: true } } : {}),
+        ...(!options.html && options.entities?.length ? { entities: options.entities } : {}),
         ...(options.replyMarkup ? { reply_markup: options.replyMarkup } : {})
       }),
       // A hung connection would stall its worker; the timeout lands in the catch as one failed send.
@@ -43,35 +58,41 @@ export async function sendTelegramMessage(
   }
 }
 
-/** Multipart sendPhoto with an optional web_app button. Same contract: never throws. */
+/** Multipart sendPhoto. Same contract: never throws. */
 export async function sendTelegramPhoto(
   telegramUserId: string,
-  photo: { png: Buffer; fileName: string },
+  photo: TelegramPhoto,
   caption: string,
-  button?: { text: string; webAppUrl: string }
+  options: Omit<SendOptions, 'html'> & { captionAbove?: boolean } = {}
 ): Promise<SendOutcome> {
   try {
     const form = new FormData();
     form.set('chat_id', telegramUserId);
     form.set('caption', caption);
-    form.set('photo', new Blob([new Uint8Array(photo.png)], { type: 'image/png' }), photo.fileName);
-    if (button) {
-      form.set(
-        'reply_markup',
-        JSON.stringify({ inline_keyboard: [[{ text: button.text, web_app: { url: button.webAppUrl } }]] })
-      );
-    }
+    if ('fileId' in photo) form.set('photo', photo.fileId);
+    else form.set('photo', new Blob([new Uint8Array(photo.bytes)], { type: photo.contentType }), photo.fileName);
+    if (options.entities?.length) form.set('caption_entities', JSON.stringify(options.entities));
+    if (options.captionAbove) form.set('show_caption_above_media', 'true');
+    if (options.replyMarkup) form.set('reply_markup', JSON.stringify(options.replyMarkup));
+
     const response = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendPhoto`, {
       method: 'POST',
       body: form,
       // An upload takes longer than a text message.
       signal: AbortSignal.timeout(30_000)
     });
-    return await outcomeOf(response, telegramUserId);
+    const outcome = await outcomeOf(response, telegramUserId);
+    return outcome.status === 'sent' ? { status: 'sent', fileId: await readPhotoFileId(response) } : outcome;
   } catch (error) {
     logger.warn({ telegramUserId, err: error }, 'Telegram photo send failed (network error)');
     return { status: 'failed' };
   }
+}
+
+// Telegram returns the photo in several sizes; the last is the original, the one worth resending.
+async function readPhotoFileId(response: Response): Promise<string | undefined> {
+  const body = (await response.json().catch(() => null)) as { result?: { photo?: Array<{ file_id: string }> } } | null;
+  return body?.result?.photo?.at(-1)?.file_id;
 }
 
 async function outcomeOf(response: Response, telegramUserId: string): Promise<SendOutcome> {

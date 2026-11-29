@@ -1,0 +1,13 @@
+/* The broadcast composer (Tiptap). Lines are paragraphs, so they sit flush like a textarea's. */
+.message-editor p {
+  margin: 0;
+}
+
+/* Tiptap's Placeholder only tags the empty line; the text is drawn here. */
+.message-editor p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--color-taupe);
+  pointer-events: none;
+}

@@ -643,6 +643,10 @@ function sendBroadcast(context: Context): Result {
   const broadcast: Broadcast = {
     id: objectId(`broadcast:${outbox.length}`),
     message: parsed.data.message,
+    entities: parsed.data.entities,
+    // With no photo the caption can't be above anything — the real API stores it the same way.
+    photoUrl: parsed.data.photoUrl,
+    captionAbove: parsed.data.photoUrl !== null && parsed.data.captionAbove,
     buttons: parsed.data.buttons,
     audience: parsed.data.audience,
     status: 'sending',

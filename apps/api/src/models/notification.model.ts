@@ -1,5 +1,6 @@
 import { Schema, model, type InferSchemaType, type HydratedDocument } from 'mongoose';
 import { NOTIFICATION_KINDS } from '@bookquest/shared';
+import { formatEntitySchema } from './format-entity.schema.js';
 
 /**
  * One row per recipient, regardless of origin — an admin broadcast fans out
@@ -11,7 +12,11 @@ const notificationSchema = new Schema(
     user: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     kind: { type: String, enum: NOTIFICATION_KINDS, required: true },
     title: { type: String, required: true, trim: true },
-    body: { type: String, required: true, trim: true },
+    // No `trim`: entity offsets point into the exact string.
+    body: { type: String, required: true },
+    entities: { type: [formatEntitySchema], default: [] },
+    photoUrl: { type: String, default: null },
+    captionAbove: { type: Boolean, default: false },
     /** Set only for kind: 'broadcast'. Not required — a system notification
         has no broadcast to point at. */
     broadcast: { type: Schema.Types.ObjectId, ref: 'Broadcast', default: null },

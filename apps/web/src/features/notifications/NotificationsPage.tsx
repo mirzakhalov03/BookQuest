@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Award, CheckCheck, ChevronRight, Megaphone } from 'lucide-react';
+import { Award, CheckCheck, ChevronRight, ImageIcon, Megaphone } from 'lucide-react';
 import type { Notification } from '@bookquest/shared';
 import { Screen } from '@/components/layout/Screen';
 import { LoadingState } from '@/components/feedback/LoadingState';
@@ -7,6 +7,7 @@ import { ErrorState } from '@/components/feedback/ErrorState';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { Button } from '@/components/ui/Button';
 import { Sheet } from '@/components/ui/Sheet';
+import { FormattedText } from '@/components/FormattedText';
 import { formatLongDate, formatTimeAgo } from '@/lib/format';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { useTelegramBackButton } from '@/hooks/useTelegramBackButton';
@@ -93,11 +94,24 @@ export function NotificationsPage() {
         {open && (
           <>
             <p className="type-label m-0">{formatLongDate(open.createdAt)}</p>
-            <p className="m-0 whitespace-pre-line text-paper">{open.body}</p>
+            <NotificationPost notification={open} />
           </>
         )}
       </Sheet>
     </Screen>
+  );
+}
+
+/** The post as Telegram showed it: the photo, with the text on the side the admin picked. */
+function NotificationPost({ notification }: { notification: Notification }) {
+  const { body, entities, photoUrl, captionAbove } = notification;
+  const text = <FormattedText text={body} entities={entities} className="text-paper" />;
+  return (
+    <>
+      {photoUrl && captionAbove && text}
+      {photoUrl && <img src={photoUrl} alt="" className="block max-h-[55vh] w-full rounded-box object-contain" />}
+      {(!photoUrl || !captionAbove) && text}
+    </>
   );
 }
 
@@ -128,7 +142,10 @@ function NotificationRow({ notification, onOpen }: { notification: Notification;
           <span className={`truncate ${unread ? 'font-semibold text-paper' : 'text-paper-dim'}`}>{headingOf(notification)}</span>
           <span className="shrink-0 text-xs text-taupe">{formatTimeAgo(notification.createdAt)}</span>
         </span>
-        <span className={`line-clamp-1 text-sm ${unread ? 'text-paper-dim' : 'text-taupe'}`}>{notification.body}</span>
+        <span className={`flex items-center gap-1.5 text-sm ${unread ? 'text-paper-dim' : 'text-taupe'}`}>
+          {notification.photoUrl && <ImageIcon aria-hidden className="h-3.5 w-3.5 shrink-0" />}
+          <span className="line-clamp-1">{notification.body}</span>
+        </span>
         {unread && <span className="sr-only">{t.unread}</span>}
       </span>
       <ChevronRight aria-hidden className={`h-5 w-5 shrink-0 ${unread ? 'text-paper-dim' : 'text-taupe-dim'}`} />

@@ -1,8 +1,13 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useLocation } from 'react-router';
-import { BROADCAST_MAX_LENGTH, type BroadcastAudience, type BroadcastButton } from '@bookquest/shared';
+import {
+  BROADCAST_MAX_LENGTH,
+  normalizeFormatted,
+  type BroadcastAudience,
+  type BroadcastButton,
+  type FormattedText
+} from '@bookquest/shared';
 import { AdminScreen } from '@/layouts/AdminLayout';
-import { TextArea } from '@/components/ui/TextArea';
 import { Button } from '@/components/ui/Button';
 import { Sheet } from '@/components/ui/Sheet';
 import { useAdminCurrentQuest } from '../api/useAdminCurrentQuest';
@@ -15,6 +20,7 @@ import { BroadcastHistory } from './components/BroadcastHistory';
 import { MessagePreview } from './components/MessagePreview';
 import { ButtonPicker } from './components/ButtonPicker';
 import { AudiencePicker } from './components/AudiencePicker';
+import { PhotoPicker } from './components/PhotoPicker';
 import { broadcastSuggestions } from './suggestions';
 import { useT } from '@/i18n';
 import { errorMessage } from '@/lib/api/errorMessage';
@@ -24,9 +30,17 @@ export interface BroadcastLocationState {
   draft?: string;
 }
 
+// Tiptap is most of this screen's weight; split off so the rest of admin doesn't download it.
+const MessageEditor = lazy(() => import('./components/MessageEditor').then((m) => ({ default: m.MessageEditor })));
+
+const plain = (text: string): FormattedText => ({ text, entities: [] });
+
 export function BroadcastPage() {
   const location = useLocation();
-  const [message, setMessage] = useState(() => (location.state as BroadcastLocationState | null)?.draft ?? '');
+  const [message, setMessage] = useState<FormattedText>(() => plain((location.state as BroadcastLocationState | null)?.draft ?? ''));
+  const [photoUrl, setPhotoUrl] = useState('');
+  const [captionAbove, setCaptionAbove] = useState(false);
+  const [uploading, setUploading] = useState(false);
   // Most broadcasts point people into the app, so that button starts on.
   const [buttons, setButtons] = useState<BroadcastButton[]>(['openApp']);
   const [audience, setAudience] = useState<BroadcastAudience>('everyone');
@@ -38,19 +52,25 @@ export function BroadcastPage() {
   const t = useT();
   const b = t.admin.broadcast;
 
-  const trimmed = message.trim();
+  // What actually gets sent: trimmed, with the formatting re-pointed to match.
+  const post = normalizeFormatted(message.text, message.entities);
+  const hasText = post.text.length > 0;
   const suggestions = quest.data ? broadcastSuggestions(quest.data, new Date()) : [];
   const reach = broadcasts.data?.reach[audience];
   // Only a known zero blocks sending; while the counts load, the button stays usable.
   const emptyAudience = reach?.people === 0;
-  const nearLimit = message.length >= BROADCAST_MAX_LENGTH * 0.9;
+  const nearLimit = message.text.length >= BROADCAST_MAX_LENGTH * 0.9;
+  const overLimit = message.text.length > BROADCAST_MAX_LENGTH;
+  const preview = { message: post, photoUrl: photoUrl || null, captionAbove, buttons };
 
   function confirmSend() {
     send.mutate(
-      { message: trimmed, buttons, audience },
+      { message: post.text, entities: post.entities, photoUrl: photoUrl || null, captionAbove, buttons, audience },
       {
         onSuccess: () => {
-          setMessage('');
+          setMessage(plain(''));
+          setPhotoUrl('');
+          setCaptionAbove(false);
           showToast(b.sentToast);
         },
         onSettled: () => setConfirming(false)
@@ -66,7 +86,7 @@ export function BroadcastPage() {
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
-          if (trimmed) setConfirming(true);
+          if (hasText && !overLimit && !uploading) setConfirming(true);
         }}
         className="flex flex-col gap-4"
       >
@@ -76,7 +96,7 @@ export function BroadcastPage() {
               <button
                 key={suggestion.label}
                 type="button"
-                onClick={() => setMessage(suggestion.message)}
+                onClick={() => setMessage(plain(suggestion.message))}
                 className="min-h-9 rounded-chip border border-[color:var(--rule)] px-3 text-sm text-paper-dim transition-colors hover:border-[color:var(--color-ember)] hover:text-paper"
               >
                 {suggestion.label}
@@ -85,27 +105,35 @@ export function BroadcastPage() {
           </div>
         )}
 
-        <TextArea
-          label={b.message}
-          rows={5}
-          maxLength={BROADCAST_MAX_LENGTH}
-          placeholder={b.placeholder}
-          value={message}
-          onChange={(event) => setMessage(event.target.value)}
-          head={
-            <span className={`text-xs tabular-nums ${nearLimit ? 'text-error' : 'text-taupe-dim'}`}>
-              {formatCount(message.length)} / {formatCount(BROADCAST_MAX_LENGTH)}
-            </span>
-          }
-          status={send.isError ? 'bad' : undefined}
-          message={send.isError ? errorMessage(send.error) : undefined}
+        <PhotoPicker
+          photoUrl={photoUrl}
+          onPhotoChange={setPhotoUrl}
+          captionAbove={captionAbove}
+          onCaptionAboveChange={setCaptionAbove}
+          onUploadingChange={setUploading}
         />
+
+        <Suspense fallback={<div aria-hidden className="h-[13.5rem]" />}>
+          <MessageEditor
+            label={b.message}
+            placeholder={b.placeholder}
+            value={message}
+            onChange={setMessage}
+            head={
+              <span className={`text-xs tabular-nums ${nearLimit ? 'text-error' : 'text-taupe-dim'}`}>
+                {formatCount(message.text.length)} / {formatCount(BROADCAST_MAX_LENGTH)}
+              </span>
+            }
+            status={send.isError ? 'bad' : undefined}
+            message={send.isError ? errorMessage(send.error) : undefined}
+          />
+        </Suspense>
 
         <AudiencePicker value={audience} onChange={setAudience} />
 
         <ButtonPicker value={buttons} onChange={setButtons} />
 
-        {trimmed && <MessagePreview message={trimmed} buttons={buttons} />}
+        {(hasText || photoUrl) && <MessagePreview {...preview} />}
 
         {reach && (
           <p className="m-0 text-sm text-taupe">
@@ -115,7 +143,7 @@ export function BroadcastPage() {
 
         <Button
           type="submit"
-          disabled={!trimmed || emptyAudience || send.isPending}
+          disabled={!hasText || overLimit || uploading || emptyAudience || send.isPending}
           className="self-stretch sm:self-start"
         >
           {b.sendTo[audience]}
@@ -139,7 +167,7 @@ export function BroadcastPage() {
           </>
         }
       >
-        <MessagePreview message={trimmed} buttons={buttons} />
+        <MessagePreview {...preview} />
         {reach && (
           <p className="m-0 text-sm text-taupe">
             {b.confirmBody(formatCount(reach.people), formatCount(reach.telegram))}

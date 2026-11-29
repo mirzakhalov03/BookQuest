@@ -8,16 +8,25 @@ import {
   type BroadcastButton,
   type BroadcastList,
   type BroadcastStatus,
-  type CreateBroadcastPayload
+  type CreateBroadcastPayload,
+  type FormatEntity
 } from '@bookquest/shared';
 import { UserModel } from '../models/user.model.js';
 import { BroadcastModel, type BroadcastAttributes, type BroadcastDocument } from '../models/broadcast.model.js';
 import { NotificationModel } from '../models/notification.model.js';
-import { sendTelegramMessage, type InlineKeyboard } from '../utils/telegram-send.js';
+import {
+  sendTelegramMessage,
+  sendTelegramPhoto,
+  type InlineKeyboard,
+  type SendOutcome,
+  type TelegramPhoto
+} from '../utils/telegram-send.js';
+import { ApiError } from '../utils/api-error.js';
 import { createRateGate } from '../utils/rate-gate.js';
 import { logger } from '../config/logger.js';
 import { webAppUrl } from '../config/env.js';
 import { audienceFilters } from './audience.services.js';
+import { coverIdFromUrl, readCover, toPublicCoverUrl, toStoredCoverUrl } from './cover.services.js';
 import type { UserDocument } from '../models/user.model.js';
 
 const HISTORY_LIMIT = 20;
@@ -43,6 +52,26 @@ function keyboardFor(buttons: BroadcastButton[]): InlineKeyboard | undefined {
   };
 }
 
+/** One broadcast as Telegram gets it. `photo` turns into a file id after the first upload. */
+interface Post {
+  text: string;
+  entities: FormatEntity[];
+  photo: TelegramPhoto | null;
+  captionAbove: boolean;
+  replyMarkup?: InlineKeyboard;
+}
+
+/** The photo must be one of our own uploads: we send its bytes, never a URL Telegram would have to fetch. */
+async function loadPhoto(photoUrl: string): Promise<TelegramPhoto> {
+  const id = coverIdFromUrl(photoUrl);
+  const missing = ApiError.badRequest('Upload the photo again.', { photoUrl: 'Upload the photo again.' }, 'photo_missing');
+  if (!id) throw missing;
+  const cover = await readCover(id).catch(() => {
+    throw missing;
+  });
+  return { ...cover, fileName: `${id}.${cover.contentType.split('/')[1] ?? 'jpg'}` };
+}
+
 /**
  * Writes the record and every in-app notification, then answers. DMs go out
  * after the response — at 1,000+ users they take minutes, longer than any
@@ -50,9 +79,15 @@ function keyboardFor(buttons: BroadcastButton[]): InlineKeyboard | undefined {
  * outlives the request; `GET /admin/broadcasts` reports its progress.
  */
 export async function sendBroadcast(
-  { message, buttons, audience }: CreateBroadcastPayload,
+  { message, entities, photoUrl, captionAbove, buttons, audience }: CreateBroadcastPayload,
   createdBy: UserDocument
 ): Promise<Broadcast> {
+  // Read before anything is written, so a bad photo fails the request instead of half a broadcast.
+  const photo = photoUrl ? await loadPhoto(photoUrl) : null;
+  const storedPhotoUrl = toStoredCoverUrl(photoUrl);
+  // Without a photo there's nothing for the caption to sit above.
+  const above = photo !== null && captionAbove;
+
   const filter = (await audienceFilters())[audience];
   const recipients = await UserModel.find(filter, { _id: 1, telegramUserId: 1, dmBlockedAt: 1 }).lean();
   const dmTargets = recipients.flatMap((recipient) =>
@@ -61,6 +96,9 @@ export async function sendBroadcast(
 
   const broadcast = await BroadcastModel.create({
     message,
+    entities,
+    photoUrl: storedPhotoUrl,
+    captionAbove: above,
     buttons,
     audience,
     createdBy: createdBy._id,
@@ -77,22 +115,28 @@ export async function sendBroadcast(
         kind: 'broadcast' as const,
         title: 'BookQuest',
         body: message,
+        entities,
+        photoUrl: storedPhotoUrl,
+        captionAbove: above,
         broadcast: broadcast._id
       }))
     );
   }
 
+  const post: Post = { text: message, entities, photo, captionAbove: above, replyMarkup: keyboardFor(buttons) };
   // deliver() handles its own errors; this keeps any slip from becoming an unhandled rejection, which kills Node.
-  void deliver(broadcast._id, dmTargets, message, keyboardFor(buttons)).catch(() => undefined);
+  void deliver(broadcast._id, dmTargets, post).catch(() => undefined);
   return toBroadcastDto(broadcast);
 }
 
-async function deliver(
-  broadcastId: Types.ObjectId,
-  targets: string[],
-  message: string,
-  replyMarkup?: InlineKeyboard
-): Promise<void> {
+function sendPost(target: string, post: Post): Promise<SendOutcome> {
+  const { text, entities, photo, captionAbove, replyMarkup } = post;
+  return photo
+    ? sendTelegramPhoto(target, photo, text, { entities, captionAbove, replyMarkup })
+    : sendTelegramMessage(target, text, { entities, replyMarkup });
+}
+
+async function deliver(broadcastId: Types.ObjectId, targets: string[], post: Post): Promise<void> {
   const gate = createRateGate(MAX_PER_SECOND);
   const blocked: string[] = [];
   let sentCount = 0;
@@ -101,13 +145,16 @@ async function deliver(
 
   async function sendOne(target: string): Promise<void> {
     await gate.wait();
-    let outcome = await sendTelegramMessage(target, message, { replyMarkup });
+    let outcome = await sendPost(target, post);
     if (outcome.status === 'rate-limited') {
       // Retried once; the pause holds back every worker, not just this one.
       gate.pause(outcome.retryAfterMs);
       await gate.wait();
-      outcome = await sendTelegramMessage(target, message, { replyMarkup });
+      outcome = await sendPost(target, post);
     }
+
+    // From here on every send reuses Telegram's copy instead of uploading the photo again.
+    if (outcome.status === 'sent' && outcome.fileId) post.photo = { fileId: outcome.fileId };
 
     if (outcome.status === 'sent') sentCount += 1;
     else failedCount += 1;
@@ -118,6 +165,8 @@ async function deliver(
     }
   }
 
+  const needsUpload = () => post.photo !== null && !('fileId' in post.photo);
+
   // Each worker pulls the next index; JS is single-threaded, so `next++` can't hand one target out twice.
   async function worker(): Promise<void> {
     while (next < targets.length) await sendOne(targets[next++]!);
@@ -125,7 +174,9 @@ async function deliver(
 
   let status: BroadcastStatus = 'sent';
   try {
-    await Promise.all(Array.from({ length: Math.min(CONCURRENCY, targets.length) }, worker));
+    // One at a time until Telegram has the photo, so it's uploaded once rather than once per worker.
+    while (needsUpload() && next < targets.length) await sendOne(targets[next++]!);
+    await Promise.all(Array.from({ length: Math.min(CONCURRENCY, targets.length - next) }, worker));
   } catch (error) {
     logger.error({ err: error, broadcastId }, 'Broadcast delivery stopped');
     status = 'interrupted';
@@ -177,6 +228,9 @@ function toBroadcastDto(broadcast: BroadcastRow | BroadcastDocument): Broadcast 
   return {
     id: String(broadcast._id),
     message: broadcast.message,
+    entities: broadcast.entities.map(({ type, offset, length }) => ({ type, offset, length })) as FormatEntity[],
+    photoUrl: toPublicCoverUrl(broadcast.photoUrl),
+    captionAbove: broadcast.captionAbove,
     buttons: broadcast.buttons as BroadcastButton[],
     audience: broadcast.audience as BroadcastAudience,
     status: broadcast.status as BroadcastStatus,

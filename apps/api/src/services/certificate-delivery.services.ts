@@ -117,16 +117,18 @@ async function deliver(quest: QuestDocument): Promise<void> {
     if (user.dmBlockedAt) return finish(result._id, 'blocked');
 
     const { png } = await renderWithDesign(data, quest.certificateDesigns);
-    const photo = { png, fileName: certificateFileName(data) };
-    const button = { text: 'Open in BookQuest', webAppUrl: `${webAppUrl}/me` };
+    const photo = { bytes: png, contentType: 'image/png', fileName: certificateFileName(data) };
+    const options = {
+      replyMarkup: { inline_keyboard: [[{ text: 'Open in BookQuest', web_app: { url: `${webAppUrl}/me` } }]] }
+    };
 
     await gate.wait();
-    let outcome = await sendTelegramPhoto(user.telegramUserId, photo, caption(data), button);
+    let outcome = await sendTelegramPhoto(user.telegramUserId, photo, caption(data), options);
     if (outcome.status === 'rate-limited') {
       // The pause holds back every worker, not just this one.
       gate.pause(outcome.retryAfterMs);
       await gate.wait();
-      outcome = await sendTelegramPhoto(user.telegramUserId, photo, caption(data), button);
+      outcome = await sendTelegramPhoto(user.telegramUserId, photo, caption(data), options);
     }
 
     if (outcome.status === 'sent') return finish(result._id, null);
