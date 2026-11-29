@@ -1,0 +1,73 @@
+apps/api/src/models/broadcast.model.ts
+  s_5959eb135ac8f6::t_9746bf4bf52652 3,11-16
+apps/api/src/models/format-entity.schema.ts
+  s_5959eb135ac8f6::t_40e4f5664840a9 1-12
+apps/api/src/models/notification.model.ts
+  s_5959eb135ac8f6::t_4122c41e1d778f 3,15-19
+apps/api/src/services/broadcast.services.ts
+  s_5959eb135ac8f6::t_ad387d804ade47 11-12,17-24,29,55-74,82,85-90,99-101,118-120,126,128,132-139,148,153,156-158,168-169,177-179,231-233
+apps/api/src/services/certificate-delivery.services.ts
+  s_5959eb135ac8f6::t_1eff152aa11343 120-123,126,131
+apps/api/src/services/cover.services.ts
+  s_5959eb135ac8f6::t_c3596235655679 7,63-70,93,105-106,109-110,115-117
+apps/api/src/services/notification.services.ts
+  s_5959eb135ac8f6::t_2dab123fa9cecc 2-7,11,21-24
+apps/api/src/utils/telegram-send.ts
+  s_5959eb135ac8f6::t_61d53f2b32b4ec 1,10-13,15,20-29,37,47,61,64,66,72-77,84-85,92-97
+apps/web/package.json
+  s_5959eb135ac8f6::t_635b827c3adb7c 22-31
+apps/web/src/features/admin/api/useSendBroadcast.ts
+  s_5959eb135ac8f6::t_754acc7ec60451 2,10
+apps/web/src/features/admin/broadcast/BroadcastPage.tsx
+  s_5959eb135ac8f6::t_686ab79361f4a1 1,3-9,23,33-37,40-43,55-57,62-64,68,71-73,89,99,108-113,116-131,136,146,170
+apps/web/src/features/admin/broadcast/components/BroadcastHistory.tsx
+  s_5959eb135ac8f6::t_61b89105ec5de0 2-3,51-52,59,61-66,95,118
+apps/web/src/features/admin/broadcast/components/MessageEditor.tsx
+  s_5959eb135ac8f6::t_494e6a6924a4b0 1-119
+apps/web/src/features/admin/broadcast/components/MessagePreview.tsx
+  s_5959eb135ac8f6::t_9b260027c5ccb7 1-2,6-8,13,15-22,27-30
+apps/web/src/features/notifications/NotificationsPage.tsx
+  s_5959eb135ac8f6::t_6bb3661c64570d 2,10,97,105-117,145-148
+apps/web/src/i18n/en/admin.ts
+  s_5959eb135ac8f6::t_878d3f57fa5c59 1,149-161
+apps/web/src/i18n/ru/admin.ts
+  s_5959eb135ac8f6::t_03de2d690ebdf2 146-158
+apps/web/src/i18n/uz/admin.ts
+  s_5959eb135ac8f6::t_779ab26844d3c9 147-159
+apps/web/src/lib/api/mock/routes.ts
+  s_5959eb135ac8f6::t_1d1d11eec4aa38 646-649
+apps/web/src/styles/editor.css
+  s_5959eb135ac8f6::t_7d80bff5c44980 1-13
+apps/web/src/styles/index.css
+  s_5959eb135ac8f6::t_0f2bf174fd7bef 11
+packages/shared/src/schemas/index.ts
+  s_5959eb135ac8f6::t_691ce21be46575 10
+packages/shared/src/schemas/notification.ts
+  s_5959eb135ac8f6::t_27ff7e1c93d4f9 2,13-16,31,52-78,88-90
+pnpm-lock.yaml
+  s_5959eb135ac8f6::t_abd0f0ff648335 163-192,213,427-435,838-904,985-987,1354-1357,1771-1773,1850-1888,1968-1970,2138-2142,2190-2192,2354-2367,2606-2685,2769-2770,3083-3084,3396-3397,3484-3557,3641-3642,3868-3871,3888-3889,3937,3941
+apps/web/src/components/FormattedText.tsx
+  s_5959eb135ac8f6::t_de7cd7153c8483 1-25
+apps/web/src/features/admin/broadcast/components/PhotoPicker.tsx
+  s_5959eb135ac8f6::t_b01a9444dcb5f8 1-51
+apps/web/src/features/admin/broadcast/components/editorDoc.ts
+  s_5959eb135ac8f6::t_b8f7319603781b 1-59
+packages/shared/src/schemas/formatted-text.ts
+  s_5959eb135ac8f6::t_5a2da45301d906 1-84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "936afd5da46c2e111de1e386089798550cf7f90b",
+  "prompts": {},
+  "sessions": {
+    "s_5959eb135ac8f6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b491d59f-137c-4535-abbe-0316da98afaa",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
