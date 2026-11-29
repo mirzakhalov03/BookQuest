@@ -1,0 +1,23 @@
+apps/api/src/models/format-entity.schema.ts
+  s_5959eb135ac8f6::t_233cace5172c17 1,13-20
+apps/api/src/services/broadcast.services.ts
+  s_5959eb135ac8f6::t_884c9b27504eb8 14,232-235
+apps/api/src/services/notification.services.ts
+  s_5959eb135ac8f6::t_3b76566d71ba46 7,21-24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "af71db29bd57f45485ca9ef13184994b0e91259a",
+  "prompts": {},
+  "sessions": {
+    "s_5959eb135ac8f6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b491d59f-137c-4535-abbe-0316da98afaa",
+        "model": "unknown"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
