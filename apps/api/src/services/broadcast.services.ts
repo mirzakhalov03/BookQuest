@@ -11,6 +11,7 @@ import {
   type CreateBroadcastPayload,
   type FormatEntity
 } from '@bookquest/shared';
+import { entitiesOf } from '../models/format-entity.schema.js';
 import { UserModel } from '../models/user.model.js';
 import { BroadcastModel, type BroadcastAttributes, type BroadcastDocument } from '../models/broadcast.model.js';
 import { NotificationModel } from '../models/notification.model.js';
@@ -228,9 +229,10 @@ function toBroadcastDto(broadcast: BroadcastRow | BroadcastDocument): Broadcast 
   return {
     id: String(broadcast._id),
     message: broadcast.message,
-    entities: broadcast.entities.map(({ type, offset, length }) => ({ type, offset, length })) as FormatEntity[],
-    photoUrl: toPublicCoverUrl(broadcast.photoUrl),
-    captionAbove: broadcast.captionAbove,
+    entities: entitiesOf(broadcast.entities),
+    // `?? ` throughout: lean rows from before photos existed lack these fields.
+    photoUrl: toPublicCoverUrl(broadcast.photoUrl ?? null),
+    captionAbove: broadcast.captionAbove ?? false,
     buttons: broadcast.buttons as BroadcastButton[],
     audience: broadcast.audience as BroadcastAudience,
     status: broadcast.status as BroadcastStatus,

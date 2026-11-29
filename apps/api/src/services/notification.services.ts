@@ -1,10 +1,10 @@
 import type { Types } from 'mongoose';
 import {
   NOTIFICATION_FEED_LIMIT,
-  type FormatEntity,
   type Notification,
   type NotificationFeed
 } from '@bookquest/shared';
+import { entitiesOf } from '../models/format-entity.schema.js';
 import { NotificationModel, type NotificationAttributes } from '../models/notification.model.js';
 import type { UserDocument } from '../models/user.model.js';
 import { ApiError } from '../utils/api-error.js';
@@ -18,10 +18,10 @@ function toDto(notification: NotificationRow): Notification {
     kind: notification.kind,
     title: notification.title,
     body: notification.body,
-    // Rebuilt field by field: lean subdocuments can carry Mongoose extras the DTO shouldn't leak.
-    entities: notification.entities.map(({ type, offset, length }) => ({ type, offset, length })) as FormatEntity[],
-    photoUrl: toPublicCoverUrl(notification.photoUrl),
-    captionAbove: notification.captionAbove,
+    entities: entitiesOf(notification.entities),
+    // `?? ` throughout: lean rows from before photos existed lack these fields.
+    photoUrl: toPublicCoverUrl(notification.photoUrl ?? null),
+    captionAbove: notification.captionAbove ?? false,
     readAt: notification.readAt?.toISOString() ?? null,
     createdAt: notification.createdAt.toISOString()
   };
