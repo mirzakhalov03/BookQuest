@@ -19,6 +19,7 @@ export const errors: typeof En = {
   reasons: {
     registration_closed: 'Регистрация в этом году закрыта.',
     already_registered_elsewhere: 'Этот аккаунт Telegram уже участвует.',
+    registered_by_someone_else: 'Кто-то уже указал ваш Telegram как контакт при регистрации.',
     merge_conflict: 'Оба аккаунта уже прошли тест. Напишите нам — разберёмся.',
     already_registered: 'Вы уже зарегистрированы в этом конкурсе.',
     quest_full: 'Мест в конкурсе этого года больше нет.',

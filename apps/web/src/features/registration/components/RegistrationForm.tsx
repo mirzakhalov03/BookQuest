@@ -17,6 +17,9 @@ import { useRegister } from '../api/useRegister';
 import { useRevealHandoffStore } from '../revealHandoff.store';
 import { useT } from '@/i18n';
 
+/** A soft 409: shown with a way through, since a contact can be shared or mistyped. */
+type DuplicateNotice = { kind: 'joined'; handle: string } | { kind: 'named' };
+
 interface FieldState {
   value: string;
   status?: FieldStatus;
@@ -62,7 +65,7 @@ export function RegistrationForm() {
   // rather than being pinned to a field they aren't about (spec §6).
   const [formError, setFormError] = useState<string | null>(null);
   // Set when the typed Telegram handle already joined from its own account.
-  const [joinedAs, setJoinedAs] = useState<string | null>(null);
+  const [notice, setNotice] = useState<DuplicateNotice | null>(null);
 
   const nameInputRef = useRef<HTMLInputElement>(null);
   const contactInputRef = useRef<HTMLInputElement>(null);
@@ -172,7 +175,11 @@ export function RegistrationForm() {
       }
 
       if (error.reason === 'already_registered_elsewhere') {
-        setJoinedAs(contact.value.trim());
+        setNotice({ kind: 'joined', handle: contact.value.trim() });
+        return;
+      }
+      if (error.reason === 'registered_by_someone_else') {
+        setNotice({ kind: 'named' });
         return;
       }
 
@@ -244,14 +251,18 @@ export function RegistrationForm() {
         <ArrowIcon />
       </Button>
 
-      {joinedAs && (
+      {notice && (
         <div role="alert" className="flex flex-col gap-3 rounded-box border border-[color:var(--rule)] bg-ash p-4">
-          <p className="m-0 font-medium text-paper">{t.registration.alreadyJoinedTitle}</p>
-          <p className="m-0 text-sm text-paper-dim">{t.registration.alreadyJoinedBody(joinedAs)}</p>
+          <p className="m-0 font-medium text-paper">
+            {notice.kind === 'joined' ? t.registration.alreadyJoinedTitle : t.registration.namedByOtherTitle}
+          </p>
+          <p className="m-0 text-sm text-paper-dim">
+            {notice.kind === 'joined' ? t.registration.alreadyJoinedBody(notice.handle) : t.registration.namedByOtherBody}
+          </p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {/* Inside Telegram you're already that account's sibling session; signing in elsewhere means nothing. */}
-            {!isInsideTelegram() && (
-              <Button type="button" onClick={() => signInInstead(joinedAs)}>
+            {notice.kind === 'joined' && !isInsideTelegram() && (
+              <Button type="button" onClick={() => signInInstead(notice.handle)}>
                 {t.registration.signInInstead}
               </Button>
             )}
@@ -260,11 +271,11 @@ export function RegistrationForm() {
               className="type-label text-taupe transition-colors hover:text-paper-dim"
               disabled={register.isPending}
               onClick={() => {
-                setJoinedAs(null);
+                setNotice(null);
                 void submit(true);
               }}
             >
-              {t.registration.notYou}
+              {notice.kind === 'joined' ? t.registration.notYou : t.registration.notMine}
             </button>
           </div>
         </div>

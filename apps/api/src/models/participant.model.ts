@@ -13,6 +13,20 @@ const contactSchema = new Schema(
   { _id: false }
 );
 
+/** The account behind a registration as it looked at signup: names change, this doesn't. */
+const registeredBySchema = new Schema(
+  {
+    telegramUserId: { type: String, default: null },
+    firstName: { type: String, default: null },
+    lastName: { type: String, default: null },
+    username: { type: String, default: null },
+    phoneNumber: { type: String, default: null },
+    // Reconstructed from history for rows older than this field, not captured live.
+    backfilled: { type: Boolean, default: false }
+  },
+  { _id: false }
+);
+
 const participantSchema = new Schema(
   {
     /** The four-digit number the participant knows themselves by. Permanent. */
@@ -32,7 +46,9 @@ const participantSchema = new Schema(
     quest: { type: Schema.Types.ObjectId, ref: 'Quest', required: true },
 
     /** Identity. Replaces the loose telegramUserId string this used to carry. */
-    user: { type: Schema.Types.ObjectId, ref: 'User', required: true }
+    user: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    // Optional: rows from before this field carry it only once the backfill has run.
+    registeredBy: { type: registeredBySchema, required: false }
   },
   { timestamps: true }
 );

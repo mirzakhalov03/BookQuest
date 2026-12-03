@@ -23,5 +23,8 @@ export const registration: typeof En = {
   alreadyJoinedTitle: 'Вы уже участвуете через Telegram',
   alreadyJoinedBody: (handle: string) => `${handle} уже участвует через Telegram. Войдите по коду из Telegram, чтобы сохранить один номер.`,
   signInInstead: 'Войти через Telegram',
-  notYou: 'Это не вы? Продолжить'
+  notYou: 'Это не вы? Продолжить',
+  namedByOtherTitle: 'Возможно, вас уже зарегистрировали',
+  namedByOtherBody: 'Ваш Telegram указан как контакт в другой регистрации этого конкурса. Если это были вы, номер у вас уже есть: напишите нам в боте, а не регистрируйтесь повторно.',
+  notMine: 'Это не я. Продолжить'
 };

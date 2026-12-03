@@ -7,6 +7,7 @@ import { ApiError } from '../utils/api-error.js';
 import { isDuplicateKeyError } from '../utils/mongo.js';
 import { mergeUsers } from './account-merge.services.js';
 import { syncTelegramContact } from './participant.services.js';
+import { trackIdentities } from './telegram-identity.services.js';
 import { logger } from '../config/logger.js';
 
 const BCRYPT_COST = 12;
@@ -36,6 +37,7 @@ export async function upsertUserFromTelegramProfile(
     },
     { returnDocument: 'after', upsert: true, setDefaultsOnInsert: true }
   );
+  trackIdentities([{ ...profile, user: user._id, seenAt: new Date() }], 'profile');
   await keepContactCurrent(user);
   return user;
 }

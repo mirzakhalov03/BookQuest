@@ -23,5 +23,8 @@ export const registration: typeof En = {
   alreadyJoinedTitle: 'Siz Telegram orqali allaqachon qo‘shilgansiz',
   alreadyJoinedBody: (handle: string) => `${handle} bu tanlovda Telegram orqali ishtirok etmoqda. Bitta raqam saqlanishi uchun Telegram kodi orqali kiring.`,
   signInInstead: 'Telegram orqali kirish',
-  notYou: 'Bu siz emasmi? Davom etish'
+  notYou: 'Bu siz emasmi? Davom etish',
+  namedByOtherTitle: 'Sizni allaqachon ro‘yxatdan o‘tkazishgan bo‘lishi mumkin',
+  namedByOtherBody: 'Telegram’ingiz bu tanlovdagi boshqa ro‘yxatda aloqa sifatida ko‘rsatilgan. Agar bu siz bo‘lsangiz, sizda raqam allaqachon bor: qayta ro‘yxatdan o‘tmasdan, botda bizga yozing.',
+  notMine: 'Bu men emasman. Davom etish'
 };

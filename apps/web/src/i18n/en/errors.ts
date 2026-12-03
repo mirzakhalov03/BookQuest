@@ -21,6 +21,7 @@ export const errors = {
   reasons: {
     registration_closed: 'Registration for this year has closed.',
     already_registered_elsewhere: 'That Telegram account has already joined.',
+    registered_by_someone_else: 'Someone already registered with your Telegram as their contact.',
     merge_conflict: 'Both accounts already took the quiz. Message us and we’ll sort it out.',
     already_registered: "You're already registered for this quest.",
     quest_full: 'This year’s quest is full.',

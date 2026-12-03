@@ -9,7 +9,7 @@ import { ApiError } from '../utils/api-error.js';
 import { isDuplicateKeyError } from '../utils/mongo.js';
 import { findCurrentQuestDocument, requireCurrentQuestDocument } from './quest.services.js';
 import { announceRegistration } from './registration-alerts.services.js';
-import { findTelegramOwnerOfContact } from './duplicate-guard.services.js';
+import { findRegistrationNamingCaller, findTelegramOwnerOfContact } from './duplicate-guard.services.js';
 import { maskUsername } from '../utils/mask.js';
 import { escapeRegex } from '../utils/regex.js';
 
@@ -46,6 +46,12 @@ export async function registerParticipant(
         reason: 'already_registered_elsewhere'
       });
     }
+    // The number isn't returned: it would tell anyone with a handle who listed it as a contact.
+    if (await findRegistrationNamingCaller(quest._id, user)) {
+      throw ApiError.conflict('Someone already registered with your Telegram as their contact.', {
+        reason: 'registered_by_someone_else'
+      });
+    }
   }
 
   /* Allocated before the insert and never returned to the pool. A gap in the
@@ -62,7 +68,14 @@ export async function registerParticipant(
       fullName: payload.fullName,
       contact: payload.contact,
       quest: quest._id,
-      user: user._id
+      user: user._id,
+      registeredBy: {
+        telegramUserId: user.telegramUserId ?? null,
+        firstName: user.firstName,
+        lastName: user.lastName || null,
+        username: user.username ?? null,
+        phoneNumber: user.phoneNumber ?? null
+      }
     });
   } catch (error) {
     /* The findOne above is a courtesy; this is the guarantee. Two requests can

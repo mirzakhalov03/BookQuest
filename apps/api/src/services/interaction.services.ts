@@ -26,6 +26,7 @@ import { isOnlyDuplicateKeyErrors } from '../utils/mongo.js';
 import { escapeRegex } from '../utils/regex.js';
 import { dayEndIn, dayStartIn } from '../utils/time-zone.js';
 import { isSignal } from './interaction-classify.services.js';
+import { trackIdentities } from './telegram-identity.services.js';
 import { isAdmin } from './user.services.js';
 
 /** A reply within this long after a broadcast is read as a reaction to it. */
@@ -66,6 +67,10 @@ export async function recordInteractions(items: InteractionInput[]): Promise<num
   } catch (error) {
     if (!isOnlyDuplicateKeyErrors(error)) throw error;
   }
+  trackIdentities(
+    docs.map((doc) => ({ telegramUserId: doc.telegramUserId, user: doc.user, ...doc.from, seenAt: doc.sentAt })),
+    'bot'
+  );
   return docs.length;
 }
 
