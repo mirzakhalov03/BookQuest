@@ -1,0 +1,37 @@
+apps/bot/src/handlers/feedback.ts
+  s_e27bc35d7519f7::t_cc480ee18e247a 9,35-36
+apps/bot/src/lib/html.ts
+  s_e27bc35d7519f7::t_0c8230ac323f3c 11-16
+apps/bot/src/texts.ts
+  s_e27bc35d7519f7::t_9e18cfb0b3ca63 83-84
+apps/web/src/features/admin/components/TelegramProfileLink.tsx
+  s_e27bc35d7519f7::t_b7d928ed2983e6 1-29
+apps/web/src/features/admin/interactions/InteractionsTable.tsx
+  s_e27bc35d7519f7::t_0c589ea0181cec 6,113-122
+apps/web/src/features/admin/interactions/PersonSheet.tsx
+  s_e27bc35d7519f7::t_9d20714648c095 8,78-82
+apps/web/src/i18n/en/admin.ts
+  s_e27bc35d7519f7::t_bb51b966239fed 277,285
+apps/web/src/i18n/ru/admin.ts
+  s_e27bc35d7519f7::t_53cba2ca739771 269,277
+apps/web/src/i18n/uz/admin.ts
+  s_e27bc35d7519f7::t_9d24943e384750 273,281
+apps/web/src/lib/telegram.ts
+  s_e27bc35d7519f7::t_d1f80d2a8f488f 198-205
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "4b28f7b1bf6be919b738bdb9a2dfc97fd1c7566e",
+  "prompts": {},
+  "sessions": {
+    "s_e27bc35d7519f7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b6850360-2f33-4f01-be1c-e08d9e887e98",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
