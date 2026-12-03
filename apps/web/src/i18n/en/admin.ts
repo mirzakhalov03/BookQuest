@@ -274,6 +274,7 @@ export const admin = {
     colContent: 'Content',
     unknown: 'Unknown',
     copyIdOf: (name: string) => `Copy Telegram id of ${name}`,
+    openProfileOf: (name: string) => `Open ${name} in Telegram`,
     organiser: 'Organiser',
     loadingMore: 'Loading more…',
     person: 'Person',
@@ -281,7 +282,7 @@ export const admin = {
     personFailed: "Couldn't load this person. Close and try again.",
     personLoading: 'Opening their history…',
     copyId: 'Copy Telegram id',
-    noUsername: 'No @username: a reply from the bot is the only way to reach them.',
+    noUsername: 'No @username: the Telegram icon opens them by id if your Telegram has seen them; otherwise reply through the bot.',
     firstSeen: (date: string) => `First seen ${date}`,
     lastSeen: (ago: string) => ` · Last seen ${ago}`,
     interactions: (count: number, n: string) =>

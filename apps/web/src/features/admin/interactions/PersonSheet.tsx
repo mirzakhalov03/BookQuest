@@ -5,6 +5,7 @@ import { formatCount, formatLongDate, formatTimeAgo } from '@/lib/format';
 import { useAdminInteractions } from '../api/useAdminInteractions';
 import { ContactLink } from '../components/ContactLink';
 import { CopyButton } from '../components/CopyButton';
+import { TelegramProfileLink } from '../components/TelegramProfileLink';
 import { DEFAULT_FILTERS } from './filters';
 import { InteractionsTable } from './InteractionsTable';
 import { useT } from '@/i18n';
@@ -74,6 +75,11 @@ export function PersonSheet({ telegramUserId, onClose, onFilter }: PersonSheetPr
               {person.username && <span>@{person.username} ·</span>}
               <span>{person.telegramUserId}</span>
               <CopyButton value={person.telegramUserId} label={t.copyId} />
+              <TelegramProfileLink
+                id={person.telegramUserId}
+                username={person.username}
+                label={t.openProfileOf(name)}
+              />
             </span>
             {person.username ? (
               <ContactLink contact={{ method: 'telegram', value: `@${person.username}` }} />

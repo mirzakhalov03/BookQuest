@@ -6,6 +6,7 @@ import {
   inFeedbackSession,
   openFeedbackSession
 } from '../lib/feedback-state.js';
+import { sender } from '../lib/html.js';
 import { relay } from '../lib/relay.js';
 import { react } from '../lib/react.js';
 import { feedbackKeyboard, feedbackReplyKeyboard, mainKeyboard } from '../keyboards.js';
@@ -31,8 +32,8 @@ export const handleFeedbackMessage: MiddlewareFn<Context> = async (ctx, next) =>
   if (!ctx.from || !ctx.message || !inFeedbackSession(ctx.from.id)) return next();
 
   try {
-    // No name or tag: the reply button already knows who to answer.
-    await relay(ctx.telegram, env.ADMIN_CHAT_ID!, ctx.message, TEXTS.feedbackNewMessageHeader, {
+    const header = TEXTS.feedbackNewMessageHeader(sender(ctx.from));
+    await relay(ctx.telegram, env.ADMIN_CHAT_ID!, ctx.message, header, {
       replyMarkup: feedbackReplyKeyboard(ctx.from.id).reply_markup,
       quote: true
     });

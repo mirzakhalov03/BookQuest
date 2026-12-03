@@ -3,6 +3,7 @@ import type { Interaction } from '@bookquest/shared';
 import { Button } from '@/components/ui/Button';
 import { formatLongDate, formatTimeAgo } from '@/lib/format';
 import { CopyButton } from '../components/CopyButton';
+import { TelegramProfileLink } from '../components/TelegramProfileLink';
 import { InteractionContent } from './InteractionContent';
 import { KindChip } from './KindChip';
 import { useT } from '@/i18n';
@@ -109,13 +110,16 @@ function PersonCell({ item, onOpen }: { item: Interaction; onOpen: (id: string) 
   const id = item.telegramUserId;
   return (
     <div className="flex min-w-0 flex-col">
-      <button
-        type="button"
-        onClick={() => onOpen(id)}
-        className="min-w-0 truncate text-left text-paper underline decoration-[color:var(--rule-strong)] underline-offset-4 hover:decoration-paper"
-      >
-        {name}
-      </button>
+      <span className="flex min-w-0 items-center">
+        <button
+          type="button"
+          onClick={() => onOpen(id)}
+          className="min-w-0 truncate text-left text-paper underline decoration-[color:var(--rule-strong)] underline-offset-4 hover:decoration-paper"
+        >
+          {name}
+        </button>
+        <TelegramProfileLink id={id} username={item.from.username} label={t.openProfileOf(name)} />
+      </span>
       <span className="flex min-w-0 items-center gap-1 text-xs text-taupe">
         {item.from.username && <span className="truncate">@{item.from.username} ·</span>}
         <span className="shrink-0" title={id}>

@@ -195,3 +195,11 @@ export function downloadFile(url: string, fileName: string): boolean {
     return false;
   }
 }
+
+/**
+ * A person's profile: t.me by username works everywhere; id-only falls back to
+ * `tg://`, which opens the app and only resolves once that client has seen them.
+ */
+export function telegramProfileHref(id: string, username?: string | null): string {
+  return username ? `https://t.me/${username}` : `tg://user?id=${id}`;
+}

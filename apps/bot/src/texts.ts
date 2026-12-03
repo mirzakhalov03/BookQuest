@@ -80,8 +80,8 @@ export const TEXTS = {
   // HTML.
   feedbackAnswerHeader: '💬 <b>BookQuest jamoasidan javob:</b>',
 
-  // Feedback chat — what organizers see in the group. HTML.
-  feedbackNewMessageHeader: '💬 <b>Foydalanuvchidan yangi xabar:</b>',
+  // Feedback chat — what organizers see in the group. HTML; the sender arrives already escaped.
+  feedbackNewMessageHeader: (sender: string) => `💬 <b>Yangi xabar:</b> ${sender}`,
   groupReplyButton: '↩️ Javob berish',
   // Every prompt starts with it — how a prompt forgotten across a restart is still recognised.
   groupPromptMarker: '✍️',
