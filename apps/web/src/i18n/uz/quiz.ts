@@ -1,5 +1,7 @@
 import type { quiz as En } from '../en/quiz';
 
+const UZ_UNITS = { d: 'kun', h: 'soat', m: 'daqiqa', s: 'soniya' } as const;
+
 export const quiz: typeof En = {
   label: 'Test',
   loading: 'Taqvim tekshirilmoqda…',
@@ -50,6 +52,16 @@ export const quiz: typeof En = {
   inProgressLabel: 'Test davom etmoqda',
   continueQuiz: 'Testni davom ettirish',
   answeredOf: (answered, total) => `${total} tadan ${answered} tasiga javob berildi`,
+  done: {
+    title: 'Uddaladingiz!',
+    body: 'Barcha javoblaringiz qabul qilindi va xavfsiz saqlandi. Eng muhim bosqich ortda — zo‘r o‘qidingiz!',
+    resultsLabel: 'Natijalar e’lon qilinadi',
+    resultsSoon: 'Tez orada',
+    // The suffix joins the last unit: "1 kun 36 daqiqadan so‘ng".
+    resultsIn: (parts) => `${parts.map(([n, unit]) => `${n} ${UZ_UNITS[unit]}`).join(' ')}dan so‘ng`,
+    home: 'Bosh sahifaga',
+    prizes: 'Sovrinlarni ko‘rish'
+  },
   completeLabel: 'Test yakunlandi',
   sealed: 'Javoblaringiz qabul qilindi. Natijalar e’lon qilinguncha ballar yopiq turadi.',
   resultsOnDate: (date) => `Natijalar: ${date}.`,

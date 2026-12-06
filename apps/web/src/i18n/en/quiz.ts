@@ -1,3 +1,6 @@
+/** One countdown piece, e.g. ['36', 'm']; units are the English initials, each locale renders its own. */
+export type CountdownPart = readonly [value: string, unit: 'd' | 'h' | 'm' | 's'];
+
 export const quiz = {
   label: 'Quiz',
   loading: 'Checking the calendar…',
@@ -49,6 +52,16 @@ export const quiz = {
   inProgressLabel: 'Quiz in progress',
   continueQuiz: 'Continue quiz',
   answeredOf: (answered: string, total: string) => `${answered} of ${total} answered`,
+  /** The finish screen. */
+  done: {
+    title: 'You did it!',
+    body: 'Every answer is locked in and safely saved. That was the big one — well read.',
+    resultsLabel: 'Results revealed',
+    resultsSoon: 'Very soon',
+    resultsIn: (parts: CountdownPart[]) => `in ${parts.map(([n, unit]) => `${n}${unit}`).join(' ')}`,
+    home: 'Back to home',
+    prizes: 'See what you could win'
+  },
   completeLabel: 'Quiz complete',
   sealed: 'Your answers are in. Scores stay sealed until results are announced.',
   resultsOnDate: (date: string) => `Results on ${date}.`,

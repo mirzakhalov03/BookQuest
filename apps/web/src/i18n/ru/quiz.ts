@@ -1,5 +1,7 @@
 import type { quiz as En } from '../en/quiz';
 
+const RU_UNITS = { d: 'д', h: 'ч', m: 'мин', s: 'с' } as const;
+
 export const quiz: typeof En = {
   label: 'Тест',
   loading: 'Сверяемся с календарём…',
@@ -50,6 +52,15 @@ export const quiz: typeof En = {
   inProgressLabel: 'Тест идёт',
   continueQuiz: 'Продолжить тест',
   answeredOf: (answered, total) => `Отвечено: ${answered} из ${total}`,
+  done: {
+    title: 'Вы справились!',
+    body: 'Все ответы приняты и надёжно сохранены. Главный этап позади — отличное чтение!',
+    resultsLabel: 'Результаты объявят',
+    resultsSoon: 'Совсем скоро',
+    resultsIn: (parts) => `через ${parts.map(([n, unit]) => `${n} ${RU_UNITS[unit]}`).join(' ')}`,
+    home: 'На главную',
+    prizes: 'Посмотреть призы'
+  },
   completeLabel: 'Тест пройден',
   sealed: 'Ваши ответы приняты. Баллы скрыты до объявления итогов.',
   resultsOnDate: (date) => `Итоги: ${date}.`,
