@@ -1,0 +1,25 @@
+apps/web/src/features/quiz/components/CompletionScreen.tsx
+  s_bf902c6fe6535e::t_c9a220543a68d8 7-8,21,31-33,35,44,48,52,64-69,75,80,83
+apps/web/src/i18n/en/quiz.ts
+  s_bf902c6fe6535e::t_65de25284b19df 1-3,55-64
+apps/web/src/i18n/ru/quiz.ts
+  s_bf902c6fe6535e::t_92c85597e3af4d 3-4,55-63
+apps/web/src/i18n/uz/quiz.ts
+  s_bf902c6fe6535e::t_b17e25a1e56ab7 3-4,55-64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "475a754faf5537b5083d260440c8b30166e75458",
+  "prompts": {},
+  "sessions": {
+    "s_bf902c6fe6535e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "87b9c55e-56b5-4e66-96ba-85c2df7d1e73",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
