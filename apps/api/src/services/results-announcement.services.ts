@@ -7,7 +7,7 @@ import { ensureRanked } from './result.services.js';
 const MAX_LATE_MS = 60 * 60 * 1000;
 
 const HEADLINE = '🎉 Natijalar e’lon qilindi!';
-const MESSAGE = `${HEADLINE}\n\n🏆 Natijangizni biling va sertifikatingizni qo‘lga kiriting!`;
+const MESSAGE = `${HEADLINE}\n\n🏆 Natijalarni ko‘ring! Testni yakunlaganlarning sertifikatlari ham tayyor.`;
 
 /** Tells everyone registered, once, when `resultsAt` arrives. Safe to call on a timer. */
 export async function announceResultsIfDue(now = new Date()): Promise<void> {

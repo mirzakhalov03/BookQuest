@@ -144,7 +144,8 @@ function CertificateSection() {
   const { data: quiz } = useQuizOverview();
   // From the attempt, not the missing certificate: a finisher still waiting for theirs must never read "missed".
   const quizClosed = quiz?.window ? quiz.serverNow >= quiz.window.closesAt : false;
-  const missed = quizClosed && quiz?.attempt?.status !== 'completed';
+  const finished = quiz?.attempt?.status === 'completed';
+  const missed = quizClosed && !finished;
 
   return (
     <section className="flex flex-col gap-3">
@@ -152,7 +153,7 @@ function CertificateSection() {
       {data ? (
         <Certificate data={data} />
       ) : (
-        <CertificateTeaser resultsAt={quest?.resultsAt ?? null} missed={missed} />
+        <CertificateTeaser resultsAt={quest?.resultsAt ?? null} finished={finished} missed={missed} />
       )}
     </section>
   );
