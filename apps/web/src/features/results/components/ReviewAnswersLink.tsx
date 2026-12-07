@@ -1,3 +1,4 @@
+import { ArrowIcon } from '@/components/ui/ArrowIcon';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/lib/auth/useAuth';
 import { useQuizOverview } from '@/features/quiz/api/useQuizOverview';
@@ -11,8 +12,9 @@ export function ReviewAnswersLink() {
   const { data } = useQuizOverview(Boolean(user?.participant));
   if (!data?.attempt?.reviewAvailable) return null;
   return (
-    <Button to="/quiz/review" variant="quiet" className="mt-2 self-start">
-      {t.results.reviewYourAnswers}
+    <Button to="/quiz/review" className="group shrink-0 whitespace-nowrap px-4">
+      <span>{t.results.quizAnalysis}</span>
+      <ArrowIcon />
     </Button>
   );
 }

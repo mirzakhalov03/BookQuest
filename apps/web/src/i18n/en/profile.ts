@@ -3,8 +3,9 @@ import type { CertificateTier } from '@bookquest/shared';
 export const profile = {
   accountsLinked: 'Done — your Telegram is connected and your accounts are one.',
   certTeaser: 'Finish the quiz to earn your certificate',
+  certPending: 'Your certificate arrives with the results',
   certResultsOn: (date: string) => `Results on ${date}`,
-  certMissed: "You didn't finish this edition. See you next time",
+  certMissed: 'Unfortunately, certificates are only for those who finished the quiz :(',
   tiers: { winner: 'Winner', participant: 'Participant' } satisfies Record<CertificateTier, string>,
   verifyCode: (code: string) => `Verify code ${code}`,
   meetMascot: 'You can change your mascot — tap it to pick another',

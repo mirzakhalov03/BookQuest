@@ -17,7 +17,8 @@ const broadcastSchema = new Schema(
     buttons: { type: [{ type: String, enum: BROADCAST_BUTTONS }], default: [] },
     // Rows from before audiences existed all went to everyone.
     audience: { type: String, enum: BROADCAST_AUDIENCES, default: 'everyone' },
-    createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    /** Null = sent by the system (the results announcement). */
+    createdBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     recipientCount: { type: Number, required: true, min: 0 },
     // Default 'sent', not 'sending': rows written before this field existed were delivered in-request.
     status: { type: String, enum: BROADCAST_STATUSES, default: 'sent' },

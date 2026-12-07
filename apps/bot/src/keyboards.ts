@@ -1,3 +1,4 @@
+import { opinionRemoveAction } from '@bookquest/shared';
 import { Markup } from 'telegraf';
 import { env } from './config/env.js';
 import { TEXTS } from './texts.js';
@@ -41,8 +42,20 @@ export const startKeyboard = Markup.inlineKeyboard([
   [Markup.button.callback(TEXTS.guideButton, GUIDE_ACTION)]
 ]);
 
+export const MORE_OPINION_ACTION = 'opinion:more';
+
+/** Under the thank-you for an opinion. */
+export const moreOpinionKeyboard = Markup.inlineKeyboard([
+  [Markup.button.callback(TEXTS.moreOpinionButton, MORE_OPINION_ACTION)]
+]);
+
 export const FEEDBACK_REPLY_ACTION = /^fb:(\d+)$/;
 
-/** Under each relayed message in the organizers' group; carries who to answer. */
-export const feedbackReplyKeyboard = (userId: number) =>
-  Markup.inlineKeyboard([[Markup.button.callback(TEXTS.groupReplyButton, `fb:${userId}`)]]);
+/** Under each relayed message in the organizers' group; carries who to answer, and what to remove if it's public. */
+export const feedbackReplyKeyboard = (userId: number, opinionId: string | null = null) =>
+  Markup.inlineKeyboard([
+    [
+      Markup.button.callback(TEXTS.groupReplyButton, `fb:${userId}`),
+      ...(opinionId ? [Markup.button.callback(TEXTS.groupRemoveButton, opinionRemoveAction(opinionId))] : [])
+    ]
+  ]);

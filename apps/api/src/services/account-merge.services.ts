@@ -5,11 +5,13 @@ import { BroadcastModel } from '../models/broadcast.model.js';
 import { CertificateDeliveryModel } from '../models/certificate-delivery.model.js';
 import { LoginCodeModel } from '../models/login-code.model.js';
 import { NotificationModel } from '../models/notification.model.js';
+import { OpinionModel } from '../models/opinion.model.js';
 import { ParticipantModel } from '../models/participant.model.js';
 import { QuestModel } from '../models/quest.model.js';
 import { QuizAttemptModel } from '../models/quiz-attempt.model.js';
 import { QuizTrialModel } from '../models/quiz-trial.model.js';
 import { QuizModel } from '../models/quiz.model.js';
+import { RatingModel } from '../models/rating.model.js';
 import { UserModel, type UserDocument } from '../models/user.model.js';
 import { ApiError } from '../utils/api-error.js';
 import { withTransaction } from '../utils/transaction.js';
@@ -17,8 +19,10 @@ import { withTransaction } from '../utils/transaction.js';
 // Every plain `ref: 'User'` field outside Participant (handled first) and Quiz.corrections (an array).
 const USER_REFS: [Model<any>, string][] = [
   [NotificationModel, 'user'],
+  [OpinionModel, 'user'],
   [LoginCodeModel, 'user'],
   [BotInteractionModel, 'user'],
+  [RatingModel, 'user'],
   [QuizAttemptModel, 'user'],
   [QuizAttemptModel, 'voidedBy'],
   [BroadcastModel, 'createdBy'],

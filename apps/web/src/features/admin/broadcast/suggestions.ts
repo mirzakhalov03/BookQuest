@@ -1,10 +1,13 @@
-import type { AdminQuest } from '@bookquest/shared';
+import { RATING_MESSAGE, type AdminQuest, type BroadcastAudience, type BroadcastButton } from '@bookquest/shared';
 import { formatLongDate } from '@/lib/format';
 import { getT } from '@/i18n';
 
 export interface Suggestion {
   label: string;
   message: string;
+  /** Set together with the text when the message only makes sense with them. */
+  buttons?: BroadcastButton[];
+  audience?: BroadcastAudience;
 }
 
 const DAY_MS = 86_400_000;
@@ -44,8 +47,11 @@ export function broadcastSuggestions(quest: AdminQuest, now: Date): Suggestion[]
         }
       ];
     case 'finished':
-      return now.getTime() < Date.parse(quest.resultsAt)
-        ? [{ label: t.resultsDate, message: t.resultsDateText(formatLongDate(quest.resultsAt)) }]
-        : [{ label: t.resultsOut, message: t.resultsOutText(title) }];
+      return [
+        now.getTime() < Date.parse(quest.resultsAt)
+          ? { label: t.resultsDate, message: t.resultsDateText(formatLongDate(quest.resultsAt)) }
+          : { label: t.resultsOut, message: t.resultsOutText(title) },
+        { label: t.rating, message: RATING_MESSAGE, buttons: ['rating'], audience: 'registered' }
+      ];
   }
 }

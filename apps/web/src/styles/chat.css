@@ -1,0 +1,321 @@
+/**
+ * `/feedback`: a group chat in the app's own colours. The page itself scrolls; the title sticks to
+ * the top and the input bar to the bottom, right above the tab bar (or the keyboard).
+ */
+
+.chat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 46rem;
+  margin-inline: auto;
+  padding-inline: 0.6rem;
+  /* `useChatScroll` pins the reader's place; native anchoring would correct it twice. */
+  overflow-anchor: none;
+}
+
+.chat__head {
+  position: sticky;
+  top: calc(var(--safe-t) + 0.5rem);
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  padding-block: 0.5rem;
+  pointer-events: none;
+}
+.chat__title {
+  padding: 0.45rem 1.5rem 0.5rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  background: rgb(33 27 21 / 0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  text-align: center;
+}
+.chat__title h1 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.chat__title p {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  color: var(--color-taupe);
+}
+
+/* Few messages sit at the bottom, by the input. */
+.chat__list {
+  display: flex;
+  flex-direction: column;
+  margin: auto 0 0;
+  padding: 0.5rem 0;
+  list-style: none;
+}
+
+.chat__day {
+  align-self: center;
+  margin: 0.75rem 0 0.25rem;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  background: rgb(33 27 21 / 0.85);
+  font-size: 0.8125rem;
+  color: var(--color-paper-dim);
+}
+
+/* ── A message ── */
+
+.msg {
+  --corner: 1.1rem;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.4rem;
+  margin-top: 0.2rem;
+}
+.msg--first {
+  margin-top: 0.6rem;
+}
+.msg--mine {
+  flex-direction: row-reverse;
+}
+
+.msg__avatar {
+  flex: none;
+  width: 2.25rem;
+}
+
+.msg__bubble {
+  position: relative;
+  min-width: 4.5rem;
+  max-width: min(80%, 30rem);
+  padding: 0.45rem 0.75rem 0.5rem;
+  border-radius: var(--corner);
+  background: var(--color-ash-hi);
+}
+.msg--mine .msg__bubble {
+  background: var(--color-ember-deep);
+}
+/* The last bubble of a run points at whoever wrote it. */
+.msg--last .msg__bubble {
+  border-bottom-left-radius: 0.3rem;
+}
+.msg--mine.msg--last .msg__bubble {
+  border-bottom-left-radius: var(--corner);
+  border-bottom-right-radius: 0.3rem;
+}
+
+.msg__name {
+  margin: 0 0 0.1rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.msg__body {
+  margin: 0;
+  color: var(--color-paper);
+  line-height: 1.4;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.msg__gap {
+  display: inline-block;
+  height: 0.5rem;
+  margin-left: 0.6rem;
+  font-size: 0.75rem;
+  line-height: 1;
+  white-space: nowrap;
+  visibility: hidden;
+}
+.msg__time {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.4rem;
+  font-size: 0.75rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-taupe);
+}
+.msg--mine .msg__time {
+  color: rgb(255 236 220 / 0.85);
+}
+
+.msg__action {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--color-taupe-dim);
+}
+.msg__action:hover {
+  color: var(--color-paper);
+}
+
+/* ── The input bar ── */
+
+.chat__bar {
+  position: sticky;
+  bottom: calc(var(--tabbar-h) + var(--safe-b));
+  z-index: 3;
+  margin-inline: -0.6rem;
+  padding: 0.6rem;
+  background: linear-gradient(transparent, var(--color-ink) 45%);
+}
+
+.chat__editing {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0.25rem 0.4rem;
+  padding-left: 0.7rem;
+  border-left: 3px solid var(--color-ember);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.chat__field {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  min-width: 0;
+  padding-inline: 0.6rem 0.1rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 1.4rem;
+  background: var(--color-ash);
+}
+.chat__field:focus-within {
+  border-color: var(--color-ember);
+}
+.chat__field textarea {
+  flex: 1;
+  min-width: 0;
+  max-height: 8.5rem;
+  padding: 0.65rem 0;
+  resize: none;
+  background: none;
+  /* 16px or more, or iOS zooms in on focus. */
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--color-paper);
+  outline: none;
+}
+.chat__field textarea::placeholder {
+  color: var(--color-taupe);
+}
+
+.chat__emoji {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--color-taupe);
+}
+.chat__emoji:hover,
+.chat__emoji[aria-expanded='true'] {
+  color: var(--color-amber);
+}
+
+.emoji {
+  position: relative;
+  margin-top: 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: 1.1rem;
+  background: var(--color-ash);
+  overflow: hidden;
+}
+.emoji__scroll {
+  height: min(15rem, 38dvh);
+  padding: 0.25rem 0.5rem 3rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.emoji__label {
+  margin: 0.6rem 0.4rem 0.2rem;
+  font-size: 0.8125rem;
+  color: var(--color-taupe);
+}
+.emoji__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.6rem, 1fr));
+}
+.emoji__grid button {
+  height: 2.75rem;
+  border-radius: 0.7rem;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.emoji__grid button:hover,
+.emoji__grid button:active {
+  background: var(--color-ash-hi);
+}
+.emoji__backspace {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 50%;
+  background: var(--color-ash-hi);
+  color: var(--color-paper-dim);
+}
+
+.chat__send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+  background: var(--color-ember);
+  color: #170f09;
+  transition: background-color 150ms linear, color 150ms linear;
+}
+.chat__send:disabled {
+  background: var(--color-ash-hi);
+  color: var(--color-taupe);
+}
+
+.chat__jump {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 100%;
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 50%;
+  background: var(--color-ash);
+  color: var(--color-paper);
+}
+.chat__unread {
+  position: absolute;
+  top: -0.55rem;
+  min-width: 1.35rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--color-ember);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1.35rem;
+  color: #170f09;
+}
+
+/* Desktop's tab bar floats over the page, so the chat ends above it. */
+@media (min-width: 900px) {
+  .chat {
+    padding-bottom: calc(var(--tabbar-h) + 1.9rem);
+  }
+  .chat__bar {
+    bottom: calc(var(--tabbar-h) + 1.9rem);
+    background: linear-gradient(transparent, var(--color-void) 45%);
+  }
+}

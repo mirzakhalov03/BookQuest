@@ -1,17 +1,23 @@
 import { createApp } from './app.js';
-import { configWarnings, env } from './config/env.js';
+import { configWarnings, env, isProduction } from './config/env.js';
 import { logger } from './config/logger.js';
 import { connectToDatabase, disconnectFromDatabase } from './db/connect.js';
 import { markInterruptedBroadcasts } from './services/broadcast.services.js';
 import { markInterruptedCertificateDeliveries } from './services/certificate-delivery.services.js';
 import { sweepOrphanCovers } from './services/cover.services.js';
 import { runQuizSweep } from './services/quiz-attempt.services.js';
+import { announceResultsIfDue } from './services/results-announcement.services.js';
 
 const SWEEP_EVERY_MS = 6 * 60 * 60 * 1000;
 const QUIZ_SWEEP_EVERY_MS = 60_000;
+const ANNOUNCE_CHECK_EVERY_MS = 10_000;
 
 function sweepQuiz(): Promise<void> {
   return runQuizSweep().catch((error: unknown) => logger.error({ err: error }, 'Quiz sweep failed'));
+}
+
+function announceResults(): void {
+  announceResultsIfDue().catch((error: unknown) => logger.error({ err: error }, 'Results announcement failed'));
 }
 
 function sweepCovers(): void {
@@ -34,6 +40,9 @@ async function start(): Promise<void> {
   // Before listening: attempts an interrupted process left open or without a Result.
   await sweepQuiz();
   setInterval(() => void sweepQuiz(), QUIZ_SWEEP_EVERY_MS).unref();
+
+  // Production only: a dev API shares the bot token and would message real people.
+  if (isProduction) setInterval(announceResults, ANNOUNCE_CHECK_EVERY_MS).unref();
 
   sweepCovers();
   // unref: the timer must not keep a shutting-down process alive.

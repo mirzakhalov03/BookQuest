@@ -1,6 +1,6 @@
 import { Composer, Telegraf, type Context } from 'telegraf';
 import { message } from 'telegraf/filters';
-import { FEEDBACK_OPEN_ACTION } from '@bookquest/shared';
+import { FEEDBACK_OPEN_ACTION, RATING_ACTION } from '@bookquest/shared';
 import { env } from './config/env.js';
 import { logger } from './config/logger.js';
 import { handleStart } from './handlers/start.js';
@@ -10,11 +10,13 @@ import { handleGuide } from './handlers/guide.js';
 import {
   handleFeedbackClose,
   handleFeedbackMessage,
-  handleFeedbackOpen
+  handleFeedbackOpen,
+  handleMoreOpinion
 } from './handlers/feedback.js';
 import { feedbackGroup } from './handlers/feedback-group.js';
+import { handleRating } from './handlers/rating.js';
 import { handleGroupAdded } from './handlers/group-added.js';
-import { feedbackEnabled, GUIDE_ACTION } from './keyboards.js';
+import { feedbackEnabled, GUIDE_ACTION, MORE_OPINION_ACTION } from './keyboards.js';
 import { TEXTS } from './texts.js';
 import { syncDefaultMenuButton } from './lib/menu-button.js';
 import { recordInteractionMiddleware } from './middlewares/record-interaction.js';
@@ -40,9 +42,11 @@ async function start(): Promise<void> {
   privateChat.hears(TEXTS.guideButton, handleGuide);
   privateChat.action(GUIDE_ACTION, handleGuide);
   privateChat.hears(TEXTS.aboutButton, handleAbout);
+  privateChat.action(RATING_ACTION, handleRating);
   if (feedbackEnabled) {
     privateChat.hears(TEXTS.feedbackButton, handleFeedbackOpen);
     privateChat.action(FEEDBACK_OPEN_ACTION, handleFeedbackOpen);
+    privateChat.action(MORE_OPINION_ACTION, handleMoreOpinion);
     privateChat.hears(TEXTS.feedbackExitButton, handleFeedbackClose);
     privateChat.on('message', handleFeedbackMessage);
   }

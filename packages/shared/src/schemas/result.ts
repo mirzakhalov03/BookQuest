@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AVATARS } from '../constants/avatar.js';
 
 export const resultEntrySchema = z.object({
   rank: z.number().int().positive(),
@@ -12,8 +13,17 @@ export const resultEntrySchema = z.object({
 
 export type ResultEntry = z.infer<typeof resultEntrySchema>;
 
+/** The five prize places. */
+export const PODIUM_SIZE = 5;
+
+/** A winner also brings their mascot to the podium; null = initials. */
+export const podiumEntrySchema = resultEntrySchema.extend({ avatar: z.enum(AVATARS).nullable() });
+
+export type PodiumEntry = z.infer<typeof podiumEntrySchema>;
+
 export const questResultsSchema = z.object({
-  podium: z.array(resultEntrySchema),
+  /** Up to `PODIUM_SIZE`, in rank order. Public. */
+  podium: z.array(podiumEntrySchema),
   /** Signed out, only the podium rows; signed in, everyone. */
   leaderboard: z.array(resultEntrySchema),
   /** How many finished, so a signed-out viewer knows what the full board holds. */
@@ -96,9 +106,24 @@ export const certificateDeliverySchema = z.object({
   /** Of `pending`, how many can be DMed — for the confirm sheet. */
   pendingReachable: z.number().int().nonnegative(),
   startedAt: z.string().nullable(),
-  completedAt: z.string().nullable(),
-  /** The certificate design is still the placeholder, not the final artwork. */
-  placeholderArt: z.boolean()
+  completedAt: z.string().nullable()
 });
 
 export type CertificateDelivery = z.infer<typeof certificateDeliverySchema>;
+
+/** One finisher and the certificate their rank gives them. */
+export const certificateRecipientSchema = resultEntrySchema.extend({
+  participantId: z.string(),
+  placing: certificateDataSchema.shape.placing,
+  tier: z.enum(CERTIFICATE_TIERS)
+});
+export type CertificateRecipient = z.infer<typeof certificateRecipientSchema>;
+
+export const certificateRecipientsSchema = z.object({
+  recipients: z.array(certificateRecipientSchema),
+  /** This year's finished artwork ships with the API, so there is nothing to upload. */
+  builtInArt: z.boolean(),
+  /** Ranks can still move until results are published. */
+  isPublished: z.boolean()
+});
+export type CertificateRecipients = z.infer<typeof certificateRecipientsSchema>;

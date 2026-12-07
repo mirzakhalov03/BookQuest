@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import type { QuestResults } from '@bookquest/shared';
-import { api } from '@/lib/api/client';
+import { api } from './client';
+
+// In `lib/` because Home and Results both read it (spec §4 rule 1).
 
 /**
  * Its own root, mirroring `questArchiveKeys` — invalidating "the published
@@ -12,9 +14,10 @@ export const resultsKeys = {
   current: () => [...resultsKeys.all, 'current'] as const
 };
 
-export function useQuestResults() {
+export function useQuestResults({ enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: resultsKeys.current(),
+    enabled,
     queryFn: () => api.get<QuestResults>('/quests/current/results')
   });
 }

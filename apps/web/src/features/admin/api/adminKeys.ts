@@ -21,6 +21,9 @@ export const adminKeys = {
   currentQuest: () => [...adminKeys.all, 'currentQuest'] as const,
   broadcasts: () => [...adminKeys.all, 'broadcasts'] as const,
   certificateDelivery: () => [...adminKeys.all, 'certificateDelivery'] as const,
+  certificateRecipients: () => [...adminKeys.all, 'certificateRecipients'] as const,
+  /** Its own root: `admin` is saved to localStorage, and a Blob can't be. */
+  image: (path: string, version: string) => ['adminImage', path, version] as const,
   interactions: (params: object) => [...adminKeys.all, 'interactions', 'list', params] as const,
   interactionsNew: (params: object) => [...adminKeys.all, 'interactions', 'new', params] as const,
   interactionFacets: (params: object) =>

@@ -11,7 +11,7 @@ import { useCertificate } from './api/useCertificate';
 import { AccountList, AccountRow } from './components/AccountRow';
 import { Certificate } from './components/Certificate';
 import { CertificateTeaser } from './components/CertificateTeaser';
-import { isResultsOut } from '@bookquest/shared';
+import { useQuizOverview } from '@/features/quiz/api/useQuizOverview';
 import { ConnectTelegram } from './components/ConnectTelegram';
 import { ReaderPass } from './components/ReaderPass';
 import { useT } from '@/i18n';
@@ -141,7 +141,11 @@ function CertificateSection() {
   const { data } = useCertificate();
   const { data: quest } = useCurrentQuest();
   const t = useT().profile;
-  const resultsOut = quest ? isResultsOut(quest) : false;
+  const { data: quiz } = useQuizOverview();
+  // From the attempt, not the missing certificate: a finisher still waiting for theirs must never read "missed".
+  const quizClosed = quiz?.window ? quiz.serverNow >= quiz.window.closesAt : false;
+  const finished = quiz?.attempt?.status === 'completed';
+  const missed = quizClosed && !finished;
 
   return (
     <section className="flex flex-col gap-3">
@@ -149,7 +153,7 @@ function CertificateSection() {
       {data ? (
         <Certificate data={data} />
       ) : (
-        <CertificateTeaser resultsAt={quest?.resultsAt ?? null} missed={resultsOut} />
+        <CertificateTeaser resultsAt={quest?.resultsAt ?? null} finished={finished} missed={missed} />
       )}
     </section>
   );

@@ -4,7 +4,7 @@ import { CalendarClock, Gift, House, ListChecks, Timer } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useCountdown } from '@/hooks/useCountdown';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { formatLongDate, formatStopwatch } from '@/lib/format';
+import { formatDuration, formatLongDate } from '@/lib/format';
 import { useT } from '@/i18n';
 import type { CountdownPart } from '@/i18n/en/quiz';
 import { useQuizSource } from '../lib/quizSource';
@@ -96,7 +96,8 @@ function ScoreCard({ result }: { result: NonNullable<AttemptState['result']> }) 
       </p>
       <p className="m-0 flex items-center gap-2 tabular-nums text-paper-dim">
         <Timer aria-hidden className="h-4 w-4" />
-        {q.totalTime(formatStopwatch(result.durationMs))}
+        <span className="sr-only">{q.timeSpent}</span>
+        {formatDuration(result.durationMs)}
       </p>
     </section>
   );

@@ -7,8 +7,7 @@ import type { UserDocument } from '../models/user.model.js';
 import { publicApiUrl, webAppUrl } from '../config/env.js';
 import { ApiError } from '../utils/api-error.js';
 import { renderWithDesign } from './certificate-design.services.js';
-import { CERTIFICATE_SAMPLES, type CertificateSampleKey } from '../certificates/samples.js';
-import { findCurrentQuestDocument, requireCurrentQuestDocument } from './quest.services.js';
+import { requireCurrentQuestDocument } from './quest.services.js';
 import { requireParticipantForUser } from './participant.services.js';
 import { ensureRanked, requirePublished } from './result.services.js';
 
@@ -80,12 +79,6 @@ async function loadByCode(raw: string) {
 export async function getCertificateImage(raw: string) {
   const { data, designs } = await loadByCode(raw);
   return { ...(await renderWithDesign(data, designs)), data };
-}
-
-/** Samples wear the current quest's uploaded designs, so the admin previews what readers will get. */
-export async function getSampleImage(key: CertificateSampleKey) {
-  const quest = await findCurrentQuestDocument();
-  return renderWithDesign(CERTIFICATE_SAMPLES[key], quest?.certificateDesigns, { sample: true });
 }
 
 /** Named by code, not by person: response headers are logged, and names never go in logs. */

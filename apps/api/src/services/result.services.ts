@@ -1,14 +1,13 @@
 import crypto from 'node:crypto';
-import type { QuestResults, ResultEntry } from '@bookquest/shared';
+import { PODIUM_SIZE, isAvatarId, type PodiumEntry, type QuestResults, type ResultEntry } from '@bookquest/shared';
+import { ParticipantModel } from '../models/participant.model.js';
 import { ResultModel } from '../models/result.model.js';
 import type { QuestDocument } from '../models/quest.model.js';
-import type { UserDocument } from '../models/user.model.js';
+import { UserModel, type UserDocument } from '../models/user.model.js';
 import { ApiError } from '../utils/api-error.js';
 import { findCurrentQuestDocument, requireCurrentQuestDocument } from './quest.services.js';
 import { participantsById } from './participant-lookup.services.js';
 import { finalizeOpenAttempts, repairMissingResults } from './quiz-attempt.services.js';
-
-const PODIUM_SIZE = 3;
 
 /** The one ranking order: live standings sort by it too, so provisional ranks become the published ones. */
 export const RANK_ORDER = { score: -1, durationMs: 1, submittedAt: 1, _id: 1 } as const;
@@ -30,12 +29,12 @@ export async function getCurrentQuestResults(viewer: UserDocument | null): Promi
   requirePublished(quest);
 
   const leaderboard = await cachedLeaderboard(quest);
-  const podium = leaderboard.slice(0, PODIUM_SIZE);
+  const winners = leaderboard.slice(0, PODIUM_SIZE);
   const isFullBoard = viewer !== null;
 
   return {
-    podium,
-    leaderboard: isFullBoard ? leaderboard : podium,
+    podium: await withAvatars(quest, winners),
+    leaderboard: isFullBoard ? leaderboard : winners,
     finishedCount: leaderboard.length,
     isFullBoard,
     publishedAt: quest.resultsAt.toISOString()
@@ -53,6 +52,23 @@ export async function rankOutgoingQuest(now = new Date()): Promise<void> {
 }
 
 /* ── Internals ───────────────────────────────────────────────────────────── */
+
+/** Read per request, not cached with the frozen ranks: a winner can still change their mascot. */
+async function withAvatars(quest: QuestDocument, entries: ResultEntry[]): Promise<PodiumEntry[]> {
+  const participants = await ParticipantModel.find({ quest: quest._id, number: { $in: entries.map((entry) => entry.number) } })
+    .select('number user')
+    .lean();
+  const users = await UserModel.find({ _id: { $in: participants.map((participant) => participant.user) } })
+    .select('avatar')
+    .lean();
+  const avatarByUser = new Map(users.map((user) => [String(user._id), user.avatar]));
+  const avatarByNumber = new Map(participants.map((row) => [row.number, avatarByUser.get(String(row.user))]));
+
+  return entries.map((entry) => {
+    const avatar = avatarByNumber.get(entry.number);
+    return { ...entry, avatar: isAvatarId(avatar) ? avatar : null };
+  });
+}
 
 function cachedLeaderboard(quest: QuestDocument): Promise<ResultEntry[]> {
   const key = String(quest._id);

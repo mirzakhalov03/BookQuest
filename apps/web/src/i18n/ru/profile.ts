@@ -3,8 +3,9 @@ import type { profile as En } from '../en/profile';
 export const profile: typeof En = {
   accountsLinked: 'Готово — Telegram подключён, аккаунты объединены.',
   certTeaser: 'Пройдите тест, чтобы получить сертификат',
+  certPending: 'Ваш сертификат появится вместе с итогами',
   certResultsOn: (date) => `Итоги ${date}`,
-  certMissed: 'Вы не завершили этот сезон. До встречи в следующем',
+  certMissed: 'К сожалению, сертификаты получают только те, кто завершил тест((',
   tiers: { winner: 'Победитель', participant: 'Участник' },
   verifyCode: (code) => `Код проверки ${code}`,
   meetMascot: 'Талисман можно сменить — нажмите на него',

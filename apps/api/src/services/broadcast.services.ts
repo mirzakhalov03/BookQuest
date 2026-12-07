@@ -3,6 +3,10 @@ import {
   BROADCAST_AUDIENCES,
   BROADCAST_BUTTON_LABELS,
   FEEDBACK_OPEN_ACTION,
+  RATING_SCORES,
+  isTelegramOnly,
+  ratingAction,
+  ratingLabel,
   type Broadcast,
   type BroadcastAudience,
   type BroadcastButton,
@@ -41,16 +45,16 @@ const MAX_PER_SECOND = 25;
 /** Who can be DMed: Telegram linked and not known to have blocked the bot. */
 const DM_REACHABLE = { telegramUserId: { $type: 'string' as const }, dmBlockedAt: null };
 
-// One per row: full-width buttons read as actions, not as a toolbar.
+const BUTTON_ROWS: Record<BroadcastButton, InlineKeyboard['inline_keyboard'][number]> = {
+  rating: RATING_SCORES.map((score) => ({ text: ratingLabel(score), callback_data: ratingAction(score) })),
+  openApp: [{ text: BROADCAST_BUTTON_LABELS.openApp, web_app: { url: webAppUrl } }],
+  feedback: [{ text: BROADCAST_BUTTON_LABELS.feedback, callback_data: FEEDBACK_OPEN_ACTION }]
+};
+
+// One per row: full-width buttons read as actions, not as a toolbar. The stars share theirs.
 function keyboardFor(buttons: BroadcastButton[]): InlineKeyboard | undefined {
   if (buttons.length === 0) return undefined;
-  return {
-    inline_keyboard: buttons.map((button) => [
-      button === 'openApp'
-        ? { text: BROADCAST_BUTTON_LABELS.openApp, web_app: { url: webAppUrl } }
-        : { text: BROADCAST_BUTTON_LABELS.feedback, callback_data: FEEDBACK_OPEN_ACTION }
-    ])
-  };
+  return { inline_keyboard: buttons.map((button) => BUTTON_ROWS[button]) };
 }
 
 /** One broadcast as Telegram gets it. `photo` turns into a file id after the first upload. */
@@ -81,7 +85,7 @@ async function loadPhoto(photoUrl: string): Promise<TelegramPhoto> {
  */
 export async function sendBroadcast(
   { message, entities, photoUrl, captionAbove, buttons, audience }: CreateBroadcastPayload,
-  createdBy: UserDocument
+  createdBy: UserDocument | null
 ): Promise<Broadcast> {
   // Read before anything is written, so a bad photo fails the request instead of half a broadcast.
   const photo = photoUrl ? await loadPhoto(photoUrl) : null;
@@ -90,7 +94,8 @@ export async function sendBroadcast(
   const above = photo !== null && captionAbove;
 
   const filter = (await audienceFilters())[audience];
-  const recipients = await UserModel.find(filter, { _id: 1, telegramUserId: 1, dmBlockedAt: 1 }).lean();
+  const telegramOnly = isTelegramOnly(buttons);
+  const recipients = await UserModel.find(telegramOnly ? { $and: [filter, DM_REACHABLE] } : filter, { _id: 1, telegramUserId: 1, dmBlockedAt: 1 }).lean();
   const dmTargets = recipients.flatMap((recipient) =>
     recipient.telegramUserId && !recipient.dmBlockedAt ? [recipient.telegramUserId] : []
   );
@@ -102,14 +107,14 @@ export async function sendBroadcast(
     captionAbove: above,
     buttons,
     audience,
-    createdBy: createdBy._id,
+    createdBy: createdBy?._id ?? null,
     status: 'sending',
     recipientCount: recipients.length,
     dmCount: dmTargets.length
   });
 
   // Every Notification row exists before any DM is attempted: the in-app feed is all-or-nothing.
-  if (recipients.length > 0) {
+  if (recipients.length > 0 && !telegramOnly) {
     await NotificationModel.insertMany(
       recipients.map((recipient) => ({
         user: recipient._id,

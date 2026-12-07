@@ -2,7 +2,7 @@ import type { CertificateData, CertificateTier } from '@bookquest/shared';
 import { ArtworkTemplate } from './artwork.js';
 
 /*
- * The built-in placeholder design, used for a tier until its artwork is uploaded
+ * The placeholder design, for editions without art in `edition-art.ts`, until a tier's artwork is uploaded
  * (then `artwork.tsx` draws the text over it). Bump TEMPLATE_VERSION in render.ts on change. Satori rules: every element with
  * more than one child needs display:flex; inline styles only; no CSS grid;
  * fonts are only what render.ts loaded.
@@ -27,42 +27,14 @@ function nameSize(name: string): number {
 interface TemplateProps {
   data: CertificateData;
   qrDataUri: string;
-  sample: boolean;
   /** The uploaded artwork for this tier; without it, the placeholder below. */
   backgroundDataUri?: string | null;
 }
 
-function SampleMark() {
-  return (
-    <div
-      style={{
-        position: 'absolute',
-        top: 300,
-        left: 0,
-        width: 1095,
-        boxSizing: 'border-box',
-        display: 'flex',
-        justifyContent: 'center',
-        fontSize: 140,
-        fontWeight: 800,
-        color: 'rgba(226, 99, 42, 0.14)',
-        transform: 'rotate(-18deg)'
-      }}
-    >
-      SAMPLE
-    </div>
-  );
-}
-
-export function CertificateTemplate({ data, qrDataUri, sample, backgroundDataUri }: TemplateProps) {
+export function CertificateTemplate({ data, qrDataUri, backgroundDataUri }: TemplateProps) {
   if (backgroundDataUri) {
     return (
-      <ArtworkTemplate
-        data={data}
-        qrDataUri={qrDataUri}
-        backgroundDataUri={backgroundDataUri}
-        watermark={sample ? <SampleMark /> : null}
-      />
+      <ArtworkTemplate data={data} qrDataUri={qrDataUri} backgroundDataUri={backgroundDataUri} />
     );
   }
   const accent = ACCENT[data.tier];
@@ -136,8 +108,6 @@ export function CertificateTemplate({ data, qrDataUri, sample, backgroundDataUri
           <img src={qrDataUri} width={96} height={96} />
         </div>
       </div>
-
-      {sample && <SampleMark />}
     </div>
   );
 }

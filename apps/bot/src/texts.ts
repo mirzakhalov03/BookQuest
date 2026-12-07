@@ -1,4 +1,4 @@
-import { BROADCAST_BUTTON_LABELS } from '@bookquest/shared';
+import { BROADCAST_BUTTON_LABELS, ratingLabel } from '@bookquest/shared';
 
 /** Every word the bot says. Uzbek only by design; the Mini App owns multilingual. HTML where noted. */
 export const TEXTS = {
@@ -80,8 +80,33 @@ export const TEXTS = {
   // HTML.
   feedbackAnswerHeader: '💬 <b>BookQuest jamoasidan javob:</b>',
 
+  // Project rating — what the participant sees.
+  ratingSaved: (score: number) => `Rahmat! Bahoyingiz: ${ratingLabel(score)}`,
+  ratingAlready: (score: number) => `Siz allaqachon baho bergansiz: ${ratingLabel(score)}`,
+  ratingChosen: (score: number) => `✅ Bahoyingiz: ${ratingLabel(score)}`,
+  ratingFailed: 'Bahoni saqlab bo‘lmadi. Birozdan so‘ng qayta bosing.',
+  ratingThanks: 'Bahoyingiz uchun rahmat! 💛',
+  ratingPrompt:
+    'Bahoyingiz uchun rahmat! 💛\n\n' +
+    'Loyihada sizga eng ko‘p nima yoqdi yoki nimani yaxshilashimiz mumkin? Fikringizni shu yerga yozing.',
+  opinionThanks:
+    'Fikringiz uchun katta rahmat! Bu biz uchun juda qadrli 💛\n\n' +
+    'Yana aytmoqchi bo‘lgan gapingiz bo‘lsa, quyidagi tugmani bosing 👇',
+  moreOpinionButton: '💬 Fikr bildirish',
+  moreOpinionPrompt:
+    'Marhamat, fikringizni yozing ✍️\n\nSavolingiz bo‘lsa, «💬 Savol va takliflar» tugmasini bosing.',
+
+  // Project rating — what organizers see in the group. HTML; names arrive already escaped.
+  groupRatingHeader: (score: number) => `⭐ <b>Yangi baho: ${score}/10</b>`,
+  groupRatingParticipant: (number: number, fullName: string) => `🎫 #${number} · ${fullName}`,
+  groupRatingUnregistered: '🎫 Ro‘yxatdan o‘tmagan',
+  groupRatingAverage: (average: string, count: number) => `📊 O‘rtacha: ${average} (${count} ta baho)`,
+
   // Feedback chat — what organizers see in the group. HTML; the sender arrives already escaped.
   feedbackNewMessageHeader: (sender: string) => `💬 <b>Yangi xabar:</b> ${sender}`,
+  groupOpinionHeader: (sender: string, rating: number | null) =>
+    `💭 <b>Loyiha haqida fikr${rating === null ? '' : ` (${ratingLabel(rating)})`}:</b> ${sender}`,
+  groupRemoveButton: '🗑 O‘chirish',
   groupReplyButton: '↩️ Javob berish',
   // Every prompt starts with it — how a prompt forgotten across a restart is still recognised.
   groupPromptMarker: '✍️',
@@ -90,6 +115,10 @@ export const TEXTS = {
   groupPromptExpired:
     '⌛ Bu so‘rov eskirgan — javob yuborilmadi. «↩️ Javob berish» tugmasini qayta bosing.',
   groupDeliveryFailed: '❌ Yetkazilmadi — foydalanuvchi botni bloklagan bo‘lishi mumkin.',
+  opinionRemoved: 'Fikr o‘chirildi',
+  opinionRemovedBy: (name: string) => `🗑 O‘chirildi: ${name}`,
+  opinionAlreadyRemoved: 'Bu fikr allaqachon o‘chirilgan',
+  opinionRemoveFailed: 'O‘chirib bo‘lmadi. Birozdan so‘ng qayta urinib ko‘ring.',
   groupChatId: (id: number) =>
     `Bu guruh ID raqami: <code>${id}</code>\n\nFikr-mulohazalar shu yerga kelishi uchun uni ` +
     '<code>ADMIN_CHAT_ID</code> sifatida sozlang.'

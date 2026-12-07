@@ -1,9 +1,12 @@
-import type { BotUserUpsertPayload, InteractionInput } from '@bookquest/shared';
+import type { ApiResponse, BotOpinionPayload, BotRatingPayload, BotRatingResult, BotUserUpsertPayload, InteractionInput } from '@bookquest/shared';
 import { env } from '../config/env.js';
 import { logger } from '../config/logger.js';
 
 const UPSERT_TIMEOUT_MS = 5000;
 const INTERACTIONS_TIMEOUT_MS = 5000;
+const REMOVE_TIMEOUT_MS = 5000;
+const OPINION_TIMEOUT_MS = 5000;
+const RATING_TIMEOUT_MS = 8000;
 
 /**
  * The bot's only write path (spec, Approach A) — everything goes through
@@ -58,6 +61,27 @@ export function toBotUserUpsertPayload(from: {
   };
 }
 
+/** Null when it wasn't saved, so the person can be asked to tap again. */
+export async function submitRating(rating: BotRatingPayload): Promise<BotRatingResult | null> {
+  try {
+    const response = await fetch(`${env.API_BASE_URL}/bot/ratings`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Bot-Service-Token': env.BOT_SERVICE_TOKEN
+      },
+      body: JSON.stringify(rating),
+      signal: AbortSignal.timeout(RATING_TIMEOUT_MS)
+    });
+    const payload = (await response.json()) as ApiResponse<BotRatingResult>;
+    if (payload.ok) return payload.data;
+    logger.error({ status: response.status, telegramUserId: rating.telegramUserId }, 'Rating not saved');
+  } catch (error) {
+    logger.error({ err: error, telegramUserId: rating.telegramUserId }, 'API unreachable for rating');
+  }
+  return null;
+}
+
 /**
  * Never throws. 'drop' = the API refused the batch itself (4xx), so retrying
  * can't help. Logs counts and status only — never what people wrote.
@@ -83,4 +107,42 @@ export async function postInteractions(
     logger.warn({ err: error, count: items.length }, 'API unreachable for interaction batch');
     return 'retry';
   }
+}
+
+/** The new opinion's id, or null when it didn't reach the public chat. Never throws, never logs the text. */
+export async function publishOpinion(opinion: BotOpinionPayload): Promise<string | null> {
+  try {
+    const response = await fetch(`${env.API_BASE_URL}/bot/opinions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Bot-Service-Token': env.BOT_SERVICE_TOKEN
+      },
+      body: JSON.stringify(opinion),
+      signal: AbortSignal.timeout(OPINION_TIMEOUT_MS)
+    });
+    const payload = (await response.json()) as ApiResponse<{ id: string }>;
+    if (payload.ok) return payload.data.id;
+    logger.error({ status: response.status, telegramUserId: opinion.telegramUserId }, 'Opinion not published');
+  } catch (error) {
+    logger.error({ err: error, telegramUserId: opinion.telegramUserId }, 'API unreachable for an opinion');
+  }
+  return null;
+}
+
+/** Never throws. 'gone' = someone removed it first. */
+export async function removeOpinion(id: string): Promise<'removed' | 'gone' | 'failed'> {
+  try {
+    const response = await fetch(`${env.API_BASE_URL}/bot/opinions/${id}`, {
+      method: 'DELETE',
+      headers: { 'X-Bot-Service-Token': env.BOT_SERVICE_TOKEN },
+      signal: AbortSignal.timeout(REMOVE_TIMEOUT_MS)
+    });
+    if (response.ok) return 'removed';
+    if (response.status === 404) return 'gone';
+    logger.error({ status: response.status, opinionId: id }, 'Could not remove an opinion');
+  } catch (error) {
+    logger.error({ err: error, opinionId: id }, 'API unreachable for removing an opinion');
+  }
+  return 'failed';
 }

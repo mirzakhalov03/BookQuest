@@ -361,9 +361,13 @@ export const attemptReviewSchema = z.strictObject({
       isCorrect: z.boolean().nullable(),
       voided: z.boolean(),
       elapsedMs: z.number().int().nullable(),
-      explanation: z.string().nullable()
+      explanation: z.string().nullable(),
+      /** How many of `respondents` picked each option, by option id; absent = nobody. Counts only, never who. */
+      picks: z.record(z.string(), z.number().int().positive())
     })
   ),
+  /** Everyone who finished the same quiz variant, this reader included. */
+  respondents: z.number().int().nonnegative(),
   score: z.number().int(),
   total: z.number().int(),
   durationMs: z.number().int()

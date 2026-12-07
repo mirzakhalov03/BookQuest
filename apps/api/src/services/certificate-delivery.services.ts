@@ -1,5 +1,10 @@
 import type { Types } from 'mongoose';
-import type { CertificateData, CertificateDelivery, CertificateDeliveryStatus } from '@bookquest/shared';
+import {
+  BROADCAST_BUTTON_LABELS,
+  type CertificateData,
+  type CertificateDelivery,
+  type CertificateDeliveryStatus
+} from '@bookquest/shared';
 import { env, webAppUrl } from '../config/env.js';
 import { logger } from '../config/logger.js';
 import { ResultModel } from '../models/result.model.js';
@@ -21,23 +26,14 @@ import { buildCertificateData, certificateFileName, countFinishers } from './cer
 const CONCURRENCY = 10;
 const MAX_PER_SECOND = 25;
 
-const ORDINAL = { 1: '1st', 2: '2nd', 3: '3rd', 4: '4th', 5: '5th' } as const;
-const MEDAL = { 1: '🥇', 2: '🥈', 3: '🥉', 4: '🏅', 5: '🏅' } as const;
-
 type SendError = 'blocked' | 'failed' | 'no_telegram';
 
-function caption(data: CertificateData): string {
-  const first = data.fullName.split(' ')[0];
-  return data.placing
-    ? `${MEDAL[data.placing]} ${first}, you finished ${ORDINAL[data.placing]} in BookQuest ${data.questYear}! Here's your certificate.`
-    : `${first}, you finished BookQuest ${data.questYear}. Here's your certificate. Thank you for reading with us!`;
-}
+/** The same words for every finisher: rank and score are never messaged. Full name, as many sign up surname first. */
+const caption = (data: CertificateData): string =>
+  `🎉 ${data.fullName}, BookQuest ${data.questYear} sertifikatingiz tayyor! Biz bilan mutolaa qilganingiz uchun rahmat.`;
 
-function notificationBody(data: CertificateData): string {
-  return data.placing
-    ? `You finished ${ORDINAL[data.placing]} in BookQuest ${data.questYear}. Your certificate is on your profile.`
-    : `Thank you for finishing BookQuest ${data.questYear}. Your certificate is on your profile.`;
-}
+const notificationBody = (data: CertificateData): string =>
+  `BookQuest ${data.questYear} sertifikatingiz profilingizda. Biz bilan mutolaa qilganingiz uchun rahmat.`;
 
 export async function startCertificateDelivery(startedBy: UserDocument): Promise<CertificateDelivery> {
   if (!env.WEB_APP_URL) {
@@ -108,7 +104,7 @@ async function deliver(quest: QuestDocument): Promise<void> {
       await NotificationModel.create({
         user: user._id,
         kind: 'system',
-        title: 'Your certificate is ready',
+        title: 'Sertifikatingiz tayyor',
         body: notificationBody(data)
       });
     }
@@ -119,7 +115,7 @@ async function deliver(quest: QuestDocument): Promise<void> {
     const { png } = await renderWithDesign(data, quest.certificateDesigns);
     const photo = { bytes: png, contentType: 'image/png', fileName: certificateFileName(data) };
     const options = {
-      replyMarkup: { inline_keyboard: [[{ text: 'Open in BookQuest', web_app: { url: `${webAppUrl}/me` } }]] }
+      replyMarkup: { inline_keyboard: [[{ text: BROADCAST_BUTTON_LABELS.openApp, web_app: { url: `${webAppUrl}/me` } }]] }
     };
 
     await gate.wait();
@@ -219,9 +215,7 @@ export async function getDeliveryStatus(): Promise<CertificateDelivery> {
     pending: row?.pending ?? 0,
     pendingReachable,
     startedAt: delivery?.startedAt.toISOString() ?? null,
-    completedAt: delivery?.completedAt?.toISOString() ?? null,
-    // Either tier still on the built-in art.
-    placeholderArt: !quest.certificateDesigns?.winner || !quest.certificateDesigns?.participant
+    completedAt: delivery?.completedAt?.toISOString() ?? null
   };
 }
 

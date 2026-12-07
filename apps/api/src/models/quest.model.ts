@@ -86,6 +86,8 @@ const questSchema = new Schema(
     quizOpensAt: { type: Date, required: true },
     quizClosesAt: { type: Date, required: true },
     resultsAt: { type: Date, required: true },
+    /** Claimed before "results are out" is sent, so it goes out once. */
+    resultsAnnouncedAt: { type: Date, default: null },
 
     quizConfig: { type: quizConfigSchema, default: null },
     quizSummary: { type: quizSummarySchema, default: null },

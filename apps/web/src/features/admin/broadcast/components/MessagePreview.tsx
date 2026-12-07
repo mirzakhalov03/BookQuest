@@ -1,4 +1,10 @@
-import { BROADCAST_BUTTON_LABELS, type BroadcastButton, type FormattedText as Formatted } from '@bookquest/shared';
+import {
+  BROADCAST_BUTTON_LABELS,
+  RATING_SCORES,
+  ratingLabel,
+  type BroadcastButton,
+  type FormattedText as Formatted
+} from '@bookquest/shared';
 import { FormattedText } from '@/components/FormattedText';
 import { useT } from '@/i18n';
 
@@ -8,6 +14,9 @@ interface MessagePreviewProps {
   captionAbove?: boolean;
   buttons?: BroadcastButton[];
 }
+
+const labelsOf = (button: BroadcastButton) =>
+  button === 'rating' ? RATING_SCORES.map(ratingLabel) : [BROADCAST_BUTTON_LABELS[button]];
 
 /** Telegram's own dark-theme bubble colours, on purpose: this previews how the DM will look there, not in BookQuest. */
 export function MessagePreview({ message, photoUrl, captionAbove = false, buttons = [] }: MessagePreviewProps) {
@@ -29,13 +38,17 @@ export function MessagePreview({ message, photoUrl, captionAbove = false, button
           {photoUrl && <img src={photoUrl} alt="" className="block max-h-80 w-full object-cover" />}
           {(!photoUrl || !captionAbove) && caption}
         </div>
-        {/* Inline keyboard: one full-width button per row, as the API sends it. */}
+        {/* Inline keyboard, as the API sends it: one full-width button per row, the stars sharing theirs. */}
         {buttons.map((button) => (
-          <div
-            key={button}
-            className="rounded-lg bg-[#182533]/80 px-3 py-2 text-center text-sm font-medium text-[#f5f5f5]"
-          >
-            {BROADCAST_BUTTON_LABELS[button]}
+          <div key={button} className="flex gap-1">
+            {labelsOf(button).map((label) => (
+              <span
+                key={label}
+                className="flex-1 whitespace-nowrap rounded-lg bg-[#182533]/80 px-1 py-2 text-center text-sm font-medium text-[#f5f5f5]"
+              >
+                {label}
+              </span>
+            ))}
           </div>
         ))}
       </div>

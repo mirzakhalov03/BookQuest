@@ -32,17 +32,31 @@ export interface NotificationFeed {
 export const BROADCAST_MAX_LENGTH = 1000;
 
 /** Inline buttons admin can attach under a broadcast's Telegram DM, shown in this order. */
-export const BROADCAST_BUTTONS = ['openApp', 'feedback'] as const;
+export const BROADCAST_BUTTONS = ['rating', 'openApp', 'feedback'] as const;
 export type BroadcastButton = (typeof BROADCAST_BUTTONS)[number];
 
 /** Labels as they appear in Telegram. One copy, so the bot, the API and the admin preview agree. */
 export const BROADCAST_BUTTON_LABELS: Record<BroadcastButton, string> = {
+  rating: '⭐ Baholash',
   openApp: '📖 BookQuestni ochish',
   feedback: '💬 Savol va takliflar'
 };
 
 /** callback_data of the feedback button; the bot opens its feedback chat on it. */
 export const FEEDBACK_OPEN_ACTION = 'feedback:open';
+
+/** The stars people choose from: the `rating` button is this whole row. */
+export const RATING_SCORES = [1, 3, 5, 8, 10] as const;
+export const ratingLabel = (score: number): string => `${score} ⭐`;
+/** callback_data of one star, and how the bot reads it back. */
+export const ratingAction = (score: number): string => `rate:${score}`;
+export const RATING_ACTION = /^rate:(\d+)$/;
+/** Ready-made text for asking; Uzbek in every admin language, because readers get it as is. */
+export const RATING_MESSAGE =
+  '🎯 Loyihamizni baholab, o‘z fikringizni yozib qoldirishingiz mumkin. Quyidagi baholardan birini tanlang:';
+
+/** Stars only work in Telegram, so a broadcast carrying them skips the in-app feed. */
+export const isTelegramOnly = (buttons: readonly BroadcastButton[]): boolean => buttons.includes('rating');
 
 /** Who a broadcast goes to. "Registered" means the current quest; admins are never "unregistered". */
 export const BROADCAST_AUDIENCES = ['everyone', 'registered', 'unregistered'] as const;

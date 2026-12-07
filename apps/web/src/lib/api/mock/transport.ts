@@ -1,3 +1,5 @@
+import winnerArt from '@/assets/certificates/gold.svg?no-inline';
+import participantArt from '@/assets/certificates/participant.svg?no-inline';
 import { handleRequest } from './routes';
 
 /**
@@ -25,6 +27,10 @@ export function installMockTransport(): void {
     }
 
     const path = url.pathname.slice(base.pathname.length) || '/';
+    // The route table only speaks JSON; certificate images are stand-in art.
+    if (path.startsWith('/admin/certificates/') && /\.(png|jpg)$/.test(path)) {
+      return passThrough(path.includes('place-') ? winnerArt : participantArt);
+    }
     const outcome = handleRequest({
       method: request.method,
       path,

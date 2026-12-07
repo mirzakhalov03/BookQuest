@@ -59,6 +59,11 @@ export function formatDate(value: string | Date): string {
     : formatter('date').format(date);
 }
 
+/** "22:16" — a chat message, under its day's heading. */
+export function formatTime(value: string | Date): string {
+  return formatter('time').format(toDate(value));
+}
+
 /** "27/09/26, 22:16" — a timestamp in a dense list, where the month name costs too much width. */
 export function formatCompactDate(value: string | Date): string {
   const date = toDate(value);
@@ -100,33 +105,13 @@ export function formatParticipantNumber(value: number): string {
   return String(value);
 }
 
-/**
- * "4m 12s" — a quiz duration: the leaderboard's tiebreaker column, and the
- * one place a stopwatch reading needs turning into words. `Intl` has no
- * stable duration formatter across the runtimes this ships to, so this is a
- * plain function like the rest of the file rather than a fourth `Intl`
- * instance. Hours only appear if the run actually took one — nothing here
- * assumes a quiz stays under sixty minutes.
- */
+/** "02m 30s": a quiz time, the same in every language. Hours appear only if it took one. */
 export function formatDuration(durationMs: number): string {
   const totalSeconds = Math.round(durationMs / 1000);
   const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-  const paddedSeconds = String(seconds).padStart(2, '0');
-
-  const t = getT().format;
-  return hours > 0
-    ? t.durationHms(hours, String(minutes).padStart(2, '0'), paddedSeconds)
-    : t.durationMs(minutes, paddedSeconds);
-}
-
-/** "4:12.3" — a quiz time on the completion screen, where tenths are the tiebreaker made visible. */
-export function formatStopwatch(durationMs: number): string {
-  const tenths = Math.floor(durationMs / 100);
-  const minutes = Math.floor(tenths / 600);
-  const seconds = Math.floor((tenths % 600) / 10);
-  return `${minutes}:${String(seconds).padStart(2, '0')}.${tenths % 10}`;
+  const pad = (value: number) => String(value).padStart(2, '0');
+  const rest = `${pad(Math.floor((totalSeconds % 3600) / 60))}m ${pad(totalSeconds % 60)}s`;
+  return hours > 0 ? `${hours}h ${rest}` : rest;
 }
 
 const ROMAN_TABLE: ReadonlyArray<readonly [number, string]> = [

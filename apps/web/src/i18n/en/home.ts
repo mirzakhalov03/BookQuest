@@ -18,6 +18,8 @@ export const home = {
   factReaders: 'Readers in',
   viewResults: 'View results',
   certificatesOnTheWay: 'Certificates are on their way to everyone who finished',
+  winners: 'Winners',
+  place: (rank: number) => `Place ${rank}`,
   enterQuiz: 'Enter the quiz',
   goToBook: 'Go to the book',
   youAreParticipant: (n: string) => `You're participant ${n}`,

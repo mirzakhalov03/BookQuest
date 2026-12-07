@@ -18,6 +18,8 @@ export const home: typeof En = {
   factReaders: 'Ishtirokchilar',
   viewResults: 'Natijalarni ko‘rish',
   certificatesOnTheWay: 'Testni yakunlagan har bir kishiga sertifikat yuborilmoqda',
+  winners: 'G‘oliblar',
+  place: (rank) => `${rank}-o‘rin`,
   enterQuiz: 'Testga kirish',
   goToBook: 'Kitobga o‘tish',
   youAreParticipant: (n) => `Siz ${n}-ishtirokchisiz`,

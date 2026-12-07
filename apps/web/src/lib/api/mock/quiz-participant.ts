@@ -273,8 +273,10 @@ export function getReview(user: SessionUser): AttemptReview {
       isCorrect: item.outcome === 'locked' || item.outcome === 'auto' ? item.selectedOptionId === item.correctOptionId : false,
       voided: false,
       elapsedMs: elapsed(item),
-      explanation: null
+      explanation: null,
+      picks: item.selectedOptionId ? { [item.selectedOptionId]: 1 } : {}
     })),
+    respondents: 1,
     score: totals.score,
     total: totals.total,
     durationMs: totals.durationMs

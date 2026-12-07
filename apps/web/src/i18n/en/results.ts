@@ -5,7 +5,6 @@ export const results = {
   loading: 'Tallying the scores…',
   nobodyTitle: 'No one finished the quiz',
   nobodyBody: 'The results are in, but nobody submitted an attempt this year.',
-  published: (date: string) => `Published ${date}`,
   fullLeaderboard: 'Full leaderboard',
   nothingTitle: 'Nothing to publish yet',
   nothingBody: "There's no quest running between editions. Check back once the next one opens.",
@@ -14,5 +13,8 @@ export const results = {
   publishedOn: (date: string) => `Results are published on ${date}`,
   finishedPrompt: (count: number, n: string) =>
     `${n} ${pluralEn(count, 'reader', 'readers')} finished the quiz. Sign in to see the full leaderboard and your rank.`,
-  reviewYourAnswers: 'Review your answers'
+  you: 'You',
+  yourResult: 'Your result',
+  amongFinishers: (count: number, n: string) => `among ${n} ${pluralEn(count, 'finisher', 'finishers')}`,
+  quizAnalysis: 'Quiz analysis'
 };

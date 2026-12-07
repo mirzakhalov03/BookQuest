@@ -19,6 +19,8 @@ export const home: typeof En = {
   factReaders: 'Участников',
   viewResults: 'Смотреть итоги',
   certificatesOnTheWay: 'Сертификаты уже в пути ко всем, кто прошёл тест',
+  winners: 'Победители',
+  place: (rank) => `${rank}-е место`,
   enterQuiz: 'Перейти к тесту',
   goToBook: 'К книге',
   youAreParticipant: (n) => `Вы участник №${n}`,

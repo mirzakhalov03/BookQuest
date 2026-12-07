@@ -107,3 +107,12 @@ export const quizRateLimit = limiter({
   message: 'Too many quiz requests — slow down a moment.',
   key: userOrIpKey
 });
+
+/** Messages go live unreviewed, so one person can't flood the chat. */
+export const opinionRateLimit = limiter({
+  windowMs: 5 * MINUTE,
+  limit: 20,
+  message: 'That is a lot of messages at once. Try again in a few minutes.',
+  // The bot writes for many people from one address; its validated body says who.
+  key: (req) => req.currentUser?.id ?? req.body?.telegramUserId ?? ipKey(req)
+});

@@ -1,5 +1,6 @@
 import {
   COVER_MESSAGES,
+  certificateTier,
   normalizeCertificateCode,
   PARTICIPANT_NUMBER_MAX,
   createBroadcastSchema,
@@ -10,7 +11,8 @@ import {
   registerParticipantSchema,
   saveQuizSchema,
   updateProfileSchema,
-  updateQuestSchema
+  updateQuestSchema,
+  writeOpinionSchema
 } from '@bookquest/shared';
 import type {
   AdminQuest,
@@ -34,6 +36,7 @@ import { objectId, questSummary } from './fixtures';
 import { listMockInteractions, listMockUnregistered, mockInteractionFacets } from './interactions';
 import { buildCertificate, buildResults } from './people';
 import * as quizzes from './quiz';
+import * as opinions from './opinions';
 import * as play from './quiz-participant';
 import {
   areResultsPublished,
@@ -279,6 +282,29 @@ function register(context: Context): Result {
   return created(participant);
 }
 
+function createOpinion(context: Context): Result {
+  const user = requireUser(context);
+  const parsed = writeOpinionSchema.safeParse(context.body);
+  if (!parsed.success) throw validationError(parsed.error.issues);
+  return created(opinions.createOpinion(user, parsed.data.body));
+}
+
+function editOpinion(context: Context): Result {
+  requireUser(context);
+  const parsed = writeOpinionSchema.safeParse(context.body);
+  if (!parsed.success) throw validationError(parsed.error.issues);
+  const edited = opinions.editOpinion(context.params.id ?? '', parsed.data.body);
+  if (!edited) throw new MockError(404, 'not_found', 'That message is gone.');
+  return ok(edited);
+}
+
+function deleteOpinion(context: Context): Result {
+  requireAdmin(context);
+  const id = context.params.id ?? '';
+  opinions.deleteOpinion(id);
+  return ok({ id });
+}
+
 function myParticipant(context: Context): Result {
   const user = requireUser(context);
   requireCurrentQuest();
@@ -341,8 +367,18 @@ function certificateDelivery(context: Context): Result {
     pending: sent ? 0 : total,
     pendingReachable: sent ? 0 : reachable,
     startedAt: at,
-    completedAt: at,
-    placeholderArt: true
+    completedAt: at
+  });
+}
+
+function certificateRecipients(context: Context): Result {
+  requireAdmin(context);
+  const quest = requireCurrentQuest();
+  const { leaderboard } = buildResults(quizTakers(getState()), quest);
+  return ok({
+    recipients: leaderboard.map((entry) => ({ ...entry, participantId: String(entry.number), ...certificateTier(entry.rank) })),
+    builtInArt: true,
+    isPublished: areResultsPublished(quest)
   });
 }
 
@@ -722,6 +758,11 @@ const routes: Route[] = [
   },
   { method: 'GET', path: '/quests/:edition', handle: getQuestByEdition },
 
+  { method: 'GET', path: '/opinions', handle: () => ok(opinions.listOpinions()) },
+  { method: 'POST', path: '/opinions', handle: createOpinion },
+  { method: 'PATCH', path: '/opinions/:id', handle: editOpinion },
+  { method: 'DELETE', path: '/opinions/:id', handle: deleteOpinion },
+
   { method: 'POST', path: '/participants', handle: register },
   { method: 'GET', path: '/participants/me', handle: myParticipant },
   { method: 'GET', path: '/participants/me/certificate', handle: myCertificate },
@@ -729,6 +770,7 @@ const routes: Route[] = [
 
   { method: 'GET', path: '/certificates/:code', handle: certificateByCode },
   { method: 'GET', path: '/admin/certificates/delivery', handle: certificateDelivery },
+  { method: 'GET', path: '/admin/certificates/recipients', handle: certificateRecipients },
   { method: 'POST', path: '/admin/certificates/send', handle: sendCertificates },
 
   { method: 'GET', path: '/admin/participants', handle: adminParticipants },
