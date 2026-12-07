@@ -34,7 +34,8 @@ export function AppLayout() {
     isAdmin ||
     pathname === '/me/welcome' ||
     // Nothing should invite a stray navigation mid-question (§6).
-    pathname === '/quiz/play';
+    pathname === '/quiz/play' ||
+    pathname === '/quiz/trial/play';
 
   return (
     <div className="relative flex min-h-dvh flex-col">

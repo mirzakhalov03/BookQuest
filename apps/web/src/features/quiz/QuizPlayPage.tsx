@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
-import type { AttemptQuestion } from '@bookquest/shared';
+import type { AttemptQuestion, AttemptState } from '@bookquest/shared';
 import { Screen } from '@/components/layout/Screen';
 import { Button } from '@/components/ui/Button';
 import { LoadingState } from '@/components/feedback/LoadingState';
@@ -11,6 +11,7 @@ import { useCurrentQuest } from '@/lib/api/quest';
 import { getTelegramBackButton, haptic } from '@/lib/telegram';
 import { useAttempt } from './api/useAttempt';
 import { useQuizOverview } from './api/useQuizOverview';
+import { useQuizSource } from './lib/quizSource';
 import { useHiddenSignals } from './lib/useHiddenSignals';
 import { BetweenScreen } from './components/BetweenScreen';
 import { CompletionScreen } from './components/CompletionScreen';
@@ -41,6 +42,7 @@ export function QuizPlayPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const t = useT().quiz;
+  const { home } = useQuizSource();
   const { query, state, next, lock, select, flushSelection, pendingPick, refetch, failingSince } = useAttempt();
 
   // A session flag, seeded by "I'm ready"; the router state is cleared so a reload starts from the server's truth.
@@ -136,7 +138,7 @@ export function QuizPlayPage() {
     [flushSelection, handOff, isLastQuestion, next, refetch]
   );
 
-  useQuestionBackButton(phase === 'question' || hold !== null);
+  useQuestionBackButton(phase === 'question' || hold !== null, home);
   const otherTab = useOtherTabNotice(useCallback(() => void refetch(), [refetch]));
 
   return (
@@ -158,7 +160,7 @@ export function QuizPlayPage() {
   function renderBody() {
     if (!state) {
       if (query.error) {
-        if (isNotFound(query.error)) return <Navigate to="/quiz" replace />;
+        if (isNotFound(query.error)) return <Navigate to={home} replace />;
         return <ErrorState error={query.error} onRetry={() => void refetch()} />;
       }
       return <LoadingState label={t.opening} />;
@@ -199,15 +201,18 @@ export function QuizPlayPage() {
           />
         );
       case 'completed':
-        return <Completed closedEarly={Date.parse(state.serverNow) >= Date.parse(state.windowClosesAt)} />;
+        return <Completed state={state} />;
       case 'voided':
         return <Voided />;
     }
   }
 }
 
-function Completed({ closedEarly }: { closedEarly: boolean }) {
+function Completed({ state }: { state: AttemptState }) {
   const { data: quest } = useCurrentQuest();
+  const { isTrial } = useQuizSource();
+  if (isTrial && state.result) return <CompletionScreen resultsAt={null} trialResult={state.result} />;
+  const closedEarly = Date.parse(state.serverNow) >= Date.parse(state.windowClosesAt);
   return <CompletionScreen resultsAt={quest?.resultsAt ?? null} closedEarly={closedEarly} />;
 }
 
@@ -215,18 +220,19 @@ function Completed({ closedEarly }: { closedEarly: boolean }) {
 function Voided() {
   const t = useT().quiz;
   const { data } = useQuizOverview();
+  const { home } = useQuizSource();
   const reason = data?.attempt?.voidReason;
   return (
     <EmptyState
       title={t.withdrawnTitle}
       body={reason ? `${t.withdrawnBody} ${t.withdrawnReason(reason)}` : t.withdrawnBody}
-      action={<Button to="/quiz" variant="quiet">{t.backToQuiz}</Button>}
+      action={<Button to={home} variant="quiet">{t.backToQuiz}</Button>}
     />
   );
 }
 
-/** No Telegram back button while a question is live; otherwise it leads back to `/quiz`. */
-function useQuestionBackButton(live: boolean) {
+/** No Telegram back button while a question is live; otherwise it leads back to the overview. */
+function useQuestionBackButton(live: boolean, home: string) {
   const navigate = useNavigate();
   useEffect(() => {
     const button = getTelegramBackButton();
@@ -235,12 +241,12 @@ function useQuestionBackButton(live: boolean) {
       button.hide();
       return;
     }
-    const back = () => navigate('/quiz');
+    const back = () => navigate(home);
     button.onClick(back);
     button.show();
     return () => {
       button.offClick(back);
       button.hide();
     };
-  }, [live, navigate]);
+  }, [home, live, navigate]);
 }

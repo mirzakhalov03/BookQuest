@@ -4,7 +4,8 @@ import { QUIZ_ANSWER_GRACE_MS, type AttemptState, type PutAttemptItemPayload, ty
 import { api, ApiRequestError } from '@/lib/api/client';
 import { withRetry } from '@/lib/api/retry';
 import { serverNow, timed } from '../lib/serverClock';
-import { quizKeys } from './quizKeys';
+import { useQuizSource } from '../lib/quizSource';
+import type { QuizKeys } from './quizKeys';
 
 const TIMEOUT_MS = 8000;
 // Answers retry sooner: a hung request must not eat the grace window a retry could still land in.
@@ -78,8 +79,8 @@ const OVERVIEW_STATE: Partial<Record<AttemptState['phase'], QuizOverview['state'
  * Mirrors the attempt into the cached overview, so `/quiz` never paints a stale "Start quiz"
  * while its refetch is in flight. The refetch then fills in what only the server knows.
  */
-function syncOverview(queryClient: QueryClient, state: AttemptState): void {
-  queryClient.setQueryData<QuizOverview>(quizKeys.me(), (overview) => {
+function syncOverview(queryClient: QueryClient, keys: QuizKeys, state: AttemptState): void {
+  queryClient.setQueryData<QuizOverview>(keys.me(), (overview) => {
     if (!overview) return overview;
     const answered = state.phase === 'completed' ? state.position.total : state.position.index;
     return {
@@ -98,11 +99,11 @@ function syncOverview(queryClient: QueryClient, state: AttemptState): void {
   });
 }
 
-function writeState(queryClient: QueryClient, state: AttemptState): AttemptState {
-  const kept = newest(queryClient.getQueryData<AttemptState>(quizKeys.attempt()), state);
-  queryClient.setQueryData(quizKeys.attempt(), kept);
-  syncOverview(queryClient, kept);
-  if (kept.phase === 'completed' || kept.phase === 'voided') void queryClient.invalidateQueries({ queryKey: quizKeys.me() });
+function writeState(queryClient: QueryClient, keys: QuizKeys, state: AttemptState): AttemptState {
+  const kept = newest(queryClient.getQueryData<AttemptState>(keys.attempt()), state);
+  queryClient.setQueryData(keys.attempt(), kept);
+  syncOverview(queryClient, keys, kept);
+  if (kept.phase === 'completed' || kept.phase === 'voided') void queryClient.invalidateQueries({ queryKey: keys.me() });
   return kept;
 }
 
@@ -134,12 +135,13 @@ function call<T extends { serverNow: string }>(
 /** `POST /quiz/attempt`, idempotent: a second tap or tab gets the same attempt. */
 export function useStartAttempt() {
   const queryClient = useQueryClient();
+  const { api: base, keys } = useQuizSource();
   return useMutation({
     mutationFn: () =>
-      withRetry(() => timed(() => api.post<AttemptState>('/quiz/attempt', undefined, { timeoutMs: TIMEOUT_MS }))),
+      withRetry(() => timed(() => api.post<AttemptState>(`${base}/attempt`, undefined, { timeoutMs: TIMEOUT_MS }))),
     onSuccess: (state) => {
-      writeState(queryClient, state);
-      void queryClient.invalidateQueries({ queryKey: quizKeys.me() });
+      writeState(queryClient, keys, state);
+      void queryClient.invalidateQueries({ queryKey: keys.me() });
     }
   });
 }
@@ -166,6 +168,7 @@ type Pending = { index: number; body: PutBody };
  */
 export function useAttempt() {
   const queryClient = useQueryClient();
+  const { api: base, keys } = useQuizSource();
   const [failingSince, setFailingSince] = useState<number | null>(null);
 
   const health = useRef<Health>({
@@ -176,12 +179,12 @@ export function useAttempt() {
   }).current;
 
   const query = useQuery({
-    queryKey: quizKeys.attempt(),
+    queryKey: keys.attempt(),
     queryFn: async ({ signal }) => {
       const state = await call(health, () =>
-        api.get<AttemptState>('/quiz/attempt', { timeoutMs: TIMEOUT_MS, signal })
+        api.get<AttemptState>(`${base}/attempt`, { timeoutMs: TIMEOUT_MS, signal })
       );
-      return newest(queryClient.getQueryData<AttemptState>(quizKeys.attempt()), state);
+      return newest(queryClient.getQueryData<AttemptState>(keys.attempt()), state);
     },
     staleTime: 0,
     refetchOnWindowFocus: true,
@@ -190,8 +193,8 @@ export function useAttempt() {
   });
 
   const refetch = useCallback(
-    () => queryClient.refetchQueries({ queryKey: quizKeys.attempt() }, { cancelRefetch: false }),
-    [queryClient]
+    () => queryClient.refetchQueries({ queryKey: keys.attempt() }, { cancelRefetch: false }),
+    [keys, queryClient]
   );
 
   // Assigned below; the listener effect is declared first so it reads the latest.
@@ -215,9 +218,9 @@ export function useAttempt() {
   const nextFlight = useRef<Promise<AttemptState | null> | null>(null);
   const next = useCallback((): Promise<AttemptState | null> => {
     nextFlight.current ??= call(health, () =>
-      api.post<AttemptState>('/quiz/attempt/next', undefined, { timeoutMs: TIMEOUT_MS })
+      api.post<AttemptState>(`${base}/attempt/next`, undefined, { timeoutMs: TIMEOUT_MS })
     )
-      .then((state) => writeState(queryClient, state))
+      .then((state) => writeState(queryClient, keys, state))
       .catch(async () => {
         await refetch();
         return null;
@@ -226,23 +229,23 @@ export function useAttempt() {
         nextFlight.current = null;
       });
     return nextFlight.current;
-  }, [health, queryClient, refetch]);
+  }, [base, health, keys, queryClient, refetch]);
 
   /* put: retries stop once the answer can no longer count, then the state is refetched */
   const clientId = useRef(readClientId()).current;
   const send = useCallback(
     async ({ index, body }: Pending): Promise<SendResult> => {
-      const question = queryClient.getQueryData<AttemptState>(quizKeys.attempt())?.question;
+      const question = queryClient.getQueryData<AttemptState>(keys.attempt())?.question;
       // Not the live question: the server has moved on, so one try and then refetch, never a retry loop.
       const cutoff = question?.index === index ? Date.parse(question.deadlineAt) + QUIZ_ANSWER_GRACE_MS : -Infinity;
       const pastCutoff = () => serverNow() > cutoff;
       try {
         const state = await call(
           health,
-          () => api.put<AttemptState>(`/quiz/attempt/items/${index}`, { ...body, clientId }, { timeoutMs: ANSWER_TIMEOUT_MS }),
+          () => api.put<AttemptState>(`${base}/attempt/items/${index}`, { ...body, clientId }, { timeoutMs: ANSWER_TIMEOUT_MS }),
           { until: pastCutoff, remainingMs: () => cutoff - serverNow() }
         );
-        return writeState(queryClient, state);
+        return writeState(queryClient, keys, state);
       } catch (error) {
         // Resolve only once the refetched truth is in the cache, so callers decide from it.
         await refetch();
@@ -251,12 +254,12 @@ export function useAttempt() {
         return pastCutoff() ? 'expired' : 'offline';
       }
     },
-    [clientId, health, queryClient, refetch]
+    [base, clientId, health, keys, queryClient, refetch]
   );
 
   const isLive = useCallback(
-    (index: number) => queryClient.getQueryData<AttemptState>(quizKeys.attempt())?.question?.index === index,
-    [queryClient]
+    (index: number) => queryClient.getQueryData<AttemptState>(keys.attempt())?.question?.index === index,
+    [keys, queryClient]
   );
 
   const selection = useRef<{
@@ -283,7 +286,7 @@ export function useAttempt() {
       const lane = selection.current;
       if (lane.lockedIndex === pending.index) return;
       lane.unsent = null;
-      const attemptId = queryClient.getQueryData<AttemptState>(quizKeys.attempt())?.attemptId;
+      const attemptId = queryClient.getQueryData<AttemptState>(keys.attempt())?.attemptId;
       if (attemptId) storePick({ attemptId, index: pending.index, optionId: pending.body.optionId });
       if (lane.inFlight) {
         lane.queued = pending;
@@ -309,7 +312,7 @@ export function useAttempt() {
       if (acked || !lane.unsent) storePick(null);
       if (lane.unsent && lane.lockedIndex === null && isLive(sentFor.index)) scheduleResend();
     },
-    [isLive, queryClient, send, scheduleResend]
+    [isLive, keys, queryClient, send, scheduleResend]
   );
 
   /**
@@ -330,10 +333,10 @@ export function useAttempt() {
   const pendingPick = useCallback(
     (index: number): string | null => {
       const stored = readPick();
-      const attemptId = queryClient.getQueryData<AttemptState>(quizKeys.attempt())?.attemptId;
+      const attemptId = queryClient.getQueryData<AttemptState>(keys.attempt())?.attemptId;
       return stored && stored.attemptId === attemptId && stored.index === index ? stored.optionId : null;
     },
-    [queryClient]
+    [keys, queryClient]
   );
 
   const lock = useCallback(
@@ -368,14 +371,14 @@ export function useAttempt() {
     const lane = selection.current;
     const pending = lane.unsent;
     if (!pending || lane.inFlight) return;
-    const question = queryClient.getQueryData<AttemptState>(quizKeys.attempt())?.question;
+    const question = queryClient.getQueryData<AttemptState>(keys.attempt())?.question;
     const countable = question?.index === pending.index && serverNow() <= Date.parse(question.deadlineAt) + QUIZ_ANSWER_GRACE_MS;
     if (!countable || lane.lockedIndex === pending.index) {
       lane.unsent = null;
       return;
     }
     void select(pending);
-  }, [queryClient, select]);
+  }, [keys, queryClient, select]);
 
   const put = useCallback(
     (index: number, body: PutBody) => (body.lock ? lock({ index, body }) : select({ index, body })),
@@ -398,7 +401,7 @@ export function useAttempt() {
   const attemptId = query.data?.attemptId;
   const liveIndex = query.data?.question?.index;
   useEffect(() => {
-    const data = queryClient.getQueryData<AttemptState>(quizKeys.attempt());
+    const data = queryClient.getQueryData<AttemptState>(keys.attempt());
     const stored = data && readPick();
     if (!data || !stored) return;
     const live = data.question;

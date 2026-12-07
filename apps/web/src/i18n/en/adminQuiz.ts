@@ -20,6 +20,7 @@ export const adminQuiz = {
     eyebrow: 'Library',
     title: 'Quizzes',
     live: 'Live',
+    tryQuiz: 'Take the quiz',
     newQuiz: 'New quiz',
     loading: 'Counting the questions…',
     emptyTitle: 'No quizzes yet',

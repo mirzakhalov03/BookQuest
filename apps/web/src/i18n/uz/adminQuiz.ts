@@ -19,6 +19,7 @@ export const adminQuiz: typeof En = {
     eyebrow: 'To‘plam',
     title: 'Testlar',
     live: 'Jonli',
+    tryQuiz: 'Testni yechish',
     newQuiz: 'Yangi test',
     loading: 'Savollar sanalmoqda…',
     emptyTitle: 'Hali testlar yo‘q',

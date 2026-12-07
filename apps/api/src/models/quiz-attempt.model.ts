@@ -41,7 +41,7 @@ const itemSchema = new Schema(
   { _id: false }
 );
 
-const quizAttemptSchema = new Schema(
+export const quizAttemptSchema = new Schema(
   {
     quest: { type: Schema.Types.ObjectId, ref: 'Quest', required: true },
     participant: { type: Schema.Types.ObjectId, ref: 'Participant', required: true },

@@ -20,6 +20,7 @@ export const adminQuiz: typeof En = {
     eyebrow: 'Библиотека',
     title: 'Тесты',
     live: 'Онлайн',
+    tryQuiz: 'Пройти тест',
     newQuiz: 'Новый тест',
     loading: 'Считаем вопросы…',
     emptyTitle: 'Тестов пока нет',

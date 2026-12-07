@@ -62,6 +62,15 @@ export const quiz: typeof En = {
     home: 'Bosh sahifaga',
     prizes: 'Sovrinlarni ko‘rish'
   },
+  trial: {
+    label: 'Faqat siz uchun',
+    note: 'Hammadagidek bitta urinish. Natijangiz saqlanadi, lekin reytingga kirmaydi.',
+    score: 'Natijangiz',
+    backToScore: 'Natijaga qaytish',
+    backToAdmin: 'Boshqaruvga qaytish',
+    notYetTitle: 'Hali erta',
+    notYetBody: 'Test hamma uchun yopilgach, uni o‘zingiz yechib ko‘rishingiz mumkin.'
+  },
   completeLabel: 'Test yakunlandi',
   sealed: 'Javoblaringiz qabul qilindi. Natijalar e’lon qilinguncha ballar yopiq turadi.',
   resultsOnDate: (date) => `Natijalar: ${date}.`,

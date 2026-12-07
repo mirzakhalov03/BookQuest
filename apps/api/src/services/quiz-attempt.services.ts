@@ -18,6 +18,7 @@ import { quizDrillCrashAfterFinalize } from '../config/env.js';
 import { logger } from '../config/logger.js';
 import type { QuestDocument, QuestRow } from '../models/quest.model.js';
 import { QuizAttemptModel, type AttemptItemRow, type AttemptRow } from '../models/quiz-attempt.model.js';
+import { QuizTrialModel } from '../models/quiz-trial.model.js';
 import { ResultModel } from '../models/result.model.js';
 import type { UserDocument } from '../models/user.model.js';
 import { ApiError } from '../utils/api-error.js';
@@ -41,7 +42,8 @@ import {
   settleServed
 } from './quiz-scoring.js';
 
-type QuizWindow = Pick<QuestRow, 'quizClosesAt' | 'resultsAt'>;
+/** When play ends and scores open. `trial` marks an organiser's private run, stored apart from real attempts. */
+export type QuizWindow = Pick<QuestRow, 'quizClosesAt' | 'resultsAt'> & { trial?: true };
 type FinalizedBy = 'participant' | 'sweep' | 'ranking';
 type LastAction = NonNullable<AttemptState['lastAction']>;
 
@@ -100,11 +102,18 @@ async function requireAttemptContext(user: UserDocument, now = new Date()): Prom
   return { quest, participant, now, attempt };
 }
 
-async function reload(attempt: AttemptRow): Promise<AttemptRow> {
-  const fresh = await QuizAttemptModel.findById(attempt._id).lean<AttemptRow>();
+async function reload(attempt: AttemptRow, quest: QuizWindow): Promise<AttemptRow> {
+  const fresh = await attemptsIn(quest).findById(attempt._id).lean<AttemptRow>();
   if (!fresh) throw ApiError.notFound(MSG.notStarted, { reason: 'not_started' });
   return fresh;
 }
+
+/** What playing needs; the trial supplies its own loader and window. */
+export type PlayContext = { quest: QuizWindow; attempt: AttemptRow; now: Date };
+type LoadPlay = (user: UserDocument, now?: Date) => Promise<PlayContext>;
+
+// Same schema, so the engine's conditional writes work on either collection.
+const attemptsIn = (window: QuizWindow): typeof QuizAttemptModel => (window.trial ? QuizTrialModel : QuizAttemptModel);
 
 const itemAt = (attempt: AttemptRow, index: number): AttemptItemRow | undefined => attempt.items[index];
 
@@ -112,10 +121,11 @@ const itemAt = (attempt: AttemptRow, index: number): AttemptItemRow | undefined 
 
 function settleItem(
   attempt: AttemptRow,
+  quest: QuizWindow,
   index: number,
   settled: { outcome: string; isCorrect: boolean; elapsedMs: number }
 ): Promise<unknown> {
-  return QuizAttemptModel.updateOne(
+  return attemptsIn(quest).updateOne(
     {
       _id: attempt._id,
       status: 'in_progress',
@@ -137,7 +147,7 @@ function settleItem(
 }
 
 /** Window over: every item from the cursor on was never served, so it is charged in full. */
-function closeOut(attempt: AttemptRow): Promise<unknown> {
+function closeOut(attempt: AttemptRow, quest: QuizWindow): Promise<unknown> {
   const $set: Record<string, unknown> = { cursor: attempt.items.length };
   for (let k = attempt.cursor; k < attempt.items.length; k++) {
     $set[itemPath(k, 'outcome')] = 'unserved';
@@ -147,7 +157,7 @@ function closeOut(attempt: AttemptRow): Promise<unknown> {
   const filter: Record<string, unknown> = { _id: attempt._id, status: 'in_progress', cursor: attempt.cursor };
   // An item served a moment ago must not be overwritten as unserved; a miss reloads and settles it instead.
   if (attempt.cursor < attempt.items.length) filter[itemPath(attempt.cursor, 'servedAt')] = IS_NULL;
-  return QuizAttemptModel.updateOne(filter, { $set });
+  return attemptsIn(quest).updateOne(filter, { $set });
 }
 
 /** The next conditional write settle owes this attempt, or null when it is settled. */
@@ -160,12 +170,12 @@ function nextSettleStep(
 ): (() => Promise<unknown>) | null {
   const index = attempt.cursor;
   const item = itemAt(attempt, index);
-  if (!item) return () => finalizeAttempt(attempt._id, by);
+  if (!item) return () => finalizeAttempt(attempt._id, by, quest);
 
   const closed = now.getTime() >= quest.quizClosesAt.getTime() + G;
   const settled = closed ? settleServed(item) : resolveExpired(item, now, graceMs);
-  if (settled) return () => settleItem(attempt, index, settled);
-  if (closed) return () => closeOut(attempt);
+  if (settled) return () => settleItem(attempt, quest, index, settled);
+  if (closed) return () => closeOut(attempt, quest);
   return null;
 }
 
@@ -182,7 +192,7 @@ export async function settleAttempt(
     const step = nextSettleStep(current, quest, now, by, graceMs);
     if (!step) break;
     await step();
-    current = await reload(current);
+    current = await reload(current, quest);
   }
   return current;
 }
@@ -216,9 +226,10 @@ async function writeResult(attempt: FinalizedAttempt, answered: number, session?
   await QuizAttemptModel.updateOne({ _id: attempt._id }, { $set: { resultWrittenAt: new Date() } }, { session });
 }
 
-export async function finalizeAttempt(attemptId: Types.ObjectId, by: FinalizedBy): Promise<void> {
+export async function finalizeAttempt(attemptId: Types.ObjectId, by: FinalizedBy, quest: QuizWindow): Promise<void> {
+  const attempts = attemptsIn(quest);
   const outcome = await withTransaction(async (session) => {
-    const attempt = await QuizAttemptModel.findById(attemptId)
+    const attempt = await attempts.findById(attemptId)
       .session(session ?? null)
       .lean<AttemptRow>();
     if (!attempt || attempt.status !== 'in_progress' || attempt.cursor !== attempt.items.length) return null;
@@ -230,7 +241,7 @@ export async function finalizeAttempt(attemptId: Types.ObjectId, by: FinalizedBy
     attempt.items.forEach((item, k) => {
       if (item.outcome != null) itemCorrect[itemPath(k, 'isCorrect')] = isItemCorrect(item);
     });
-    const done = await QuizAttemptModel.findOneAndUpdate(
+    const done = await attempts.findOneAndUpdate(
       { _id: attemptId, status: 'in_progress', cursor: attempt.items.length },
       {
         $set: {
@@ -248,6 +259,8 @@ export async function finalizeAttempt(attemptId: Types.ObjectId, by: FinalizedBy
     ).lean<AttemptRow>();
     // Someone else finalised it.
     if (!done) return null;
+    // A trial ends here: a Result would enter it into the ranks and earn a certificate.
+    if (quest.trial) return { score, total, attempt: done };
 
     if (quizDrillCrashAfterFinalize) {
       logger.fatal({ attemptId: String(attemptId) }, 'QUIZ_DRILL_CRASH_AFTER_FINALIZE: exiting before the Result write');
@@ -259,9 +272,9 @@ export async function finalizeAttempt(attemptId: Types.ObjectId, by: FinalizedBy
   });
 
   if (!outcome) return;
-  logger.info({ attemptId: String(attemptId), finalizedBy: by, score: outcome.score, total: outcome.total }, 'quiz attempt finalised');
+  logger.info({ attemptId: String(attemptId), finalizedBy: by, trial: quest.trial ?? false, score: outcome.score, total: outcome.total }, 'quiz attempt finalised');
   // After the commit and off the request path: a slow Telegram never delays the participant's "Done".
-  void alertCappedClaims(outcome.attempt);
+  if (!quest.trial) void alertCappedClaims(outcome.attempt);
 }
 
 /* ── Sweep, ranking guard & repair (§13.5) ──────────────────────────────── */
@@ -409,7 +422,7 @@ function overviewState(quest: QuestDocument, attempt: AttemptRow | null, now: Da
 }
 
 /** Which variant (group index into `quizConfig.quizzes`) this participant sits. */
-function groupOf(config: NonNullable<QuestDocument['quizConfig']>, participant: Participant): number {
+export function groupOf(config: NonNullable<QuestDocument['quizConfig']>, participant: Participant): number {
   return resolveGroup(
     { distribution: config.distribution, quizzes: config.quizzes, seed: config.seed ?? null },
     { _id: new Types.ObjectId(participant.id), number: participant.number }
@@ -445,7 +458,7 @@ async function overviewQuiz(
 const reviewOpen = (attempt: AttemptRow, quest: QuizWindow, now: Date): boolean =>
   attempt.status === 'completed' && now >= quest.resultsAt;
 
-function toOverviewAttempt(attempt: AttemptRow, quest: QuizWindow, now: Date): NonNullable<QuizOverview['attempt']> {
+export function toOverviewAttempt(attempt: AttemptRow, quest: QuizWindow, now: Date): NonNullable<QuizOverview['attempt']> {
   // Sealed until results day, as in `toAttemptState`.
   const completed = attempt.status === 'completed' && now >= quest.resultsAt;
   return {
@@ -487,8 +500,8 @@ export async function getOverview(user: UserDocument, now = new Date()): Promise
 /* ── Review (§8.1) ──────────────────────────────────────────────────────── */
 
 /** The only participant path that serialises the answer key: gated on results and a completed attempt. */
-export async function getReview(user: UserDocument, now = new Date()): Promise<AttemptReview> {
-  const { quest, attempt } = await requireAttemptContext(user);
+export async function getReview(user: UserDocument, load: LoadPlay = requireAttemptContext): Promise<AttemptReview> {
+  const { quest, attempt, now } = await load(user);
   if (now < quest.resultsAt) throw ApiError.notFound(MSG.reviewLocked, { reason: 'results_not_published' });
   if (attempt.status !== 'completed') throw ApiError.notFound(MSG.reviewUnavailable, { reason: 'review_unavailable' });
   return {
@@ -518,7 +531,7 @@ function snapshotOptions(question: QuizQuestion, shuffleOptions: boolean): QuizO
 }
 
 /** Reads the shared cached content: items may alias its option arrays, so nothing downstream may mutate them. */
-function buildItems({ settings, questions }: QuizContent, voidedQuestionIds: readonly string[]) {
+export function buildItems({ settings, questions }: QuizContent, voidedQuestionIds: readonly string[]) {
   return (settings.shuffleQuestions ? shuffle(questions) : questions).map((question) => ({
     questionId: question.id,
     type: question.type,
@@ -551,7 +564,7 @@ type AttemptStart = Pick<AttemptRow, 'quest' | 'participant' | 'user' | 'quiz' |
    exactly what `create()` would (checked byte for byte), without hydrating ~20
    subdocuments per start: most of the start burst's CPU (§15). Items derive from
    a quiz the schema and `findQuizIssues` already validated. */
-function attemptDocument(start: AttemptStart, now: Date): AttemptRow {
+export function attemptDocument(start: AttemptStart, now: Date): AttemptRow {
   return {
     quest: start.quest,
     participant: start.participant,
@@ -581,7 +594,7 @@ function attemptDocument(start: AttemptStart, now: Date): AttemptRow {
   } as unknown as AttemptRow;
 }
 
-async function stateOfExisting(existing: AttemptRow, quest: QuestDocument, now: Date): Promise<AttemptState> {
+export async function stateOfExisting(existing: AttemptRow, quest: QuizWindow, now: Date): Promise<AttemptState> {
   if (existing.status === 'completed') throw ApiError.conflict(MSG.completed, { reason: 'already_completed' });
   if (existing.status === 'voided') throw ApiError.conflict(MSG.voided, { reason: 'voided' });
   return toAttemptState(await settleAttempt(existing, quest, now), quest, now);
@@ -629,8 +642,8 @@ export async function startAttempt(user: UserDocument): Promise<{ state: Attempt
 
 /* ── Play ───────────────────────────────────────────────────────────────── */
 
-export async function getAttemptState(user: UserDocument): Promise<AttemptState> {
-  const { quest, attempt, now } = await requireAttemptContext(user);
+export async function getAttemptState(user: UserDocument, load: LoadPlay = requireAttemptContext): Promise<AttemptState> {
+  const { quest, attempt, now } = await load(user);
   return toAttemptState(await settleAttempt(attempt, quest, now), quest, now);
 }
 
@@ -638,14 +651,18 @@ export async function getAttemptState(user: UserDocument): Promise<AttemptState>
  * The client calls this only after its own saves have landed, so an expired question is settled at
  * its deadline rather than after the grace: moving on never waits out a grace the client doesn't need.
  */
-export async function serveNext(user: UserDocument, receivedAt?: Date): Promise<AttemptState> {
-  const { quest, attempt: loaded, now } = await requireAttemptContext(user, receivedAt);
+export async function serveNext(
+  user: UserDocument,
+  receivedAt?: Date,
+  load: LoadPlay = requireAttemptContext
+): Promise<AttemptState> {
+  const { quest, attempt: loaded, now } = await load(user, receivedAt);
   const attempt = await settleAttempt(loaded, quest, now, 'participant', 0);
   return toAttemptState(await serveFrom(attempt, quest, now), quest, now);
 }
 
 /** Serves `items[cursor]` if it hasn't been yet; a live item is returned unchanged, with its original deadline. */
-async function serveFrom(settled: AttemptRow, quest: QuestDocument, now: Date): Promise<AttemptRow> {
+async function serveFrom(settled: AttemptRow, quest: QuizWindow, now: Date): Promise<AttemptRow> {
   let attempt = settled;
   const index = attempt.cursor;
   const item = itemAt(attempt, index);
@@ -655,9 +672,9 @@ async function serveFrom(settled: AttemptRow, quest: QuestDocument, now: Date): 
     const servedAt = new Date();
     if (servedAt >= quest.quizClosesAt) {
       // Nothing can be served any more, so there is nothing left to wait for.
-      await closeOut(attempt);
+      await closeOut(attempt, quest);
     } else {
-      const served = await QuizAttemptModel.findOneAndUpdate(
+      const served = await attemptsIn(quest).findOneAndUpdate(
         { _id: attempt._id, status: 'in_progress', cursor: index, [itemPath(index, 'servedAt')]: IS_NULL },
         {
           $set: {
@@ -673,7 +690,7 @@ async function serveFrom(settled: AttemptRow, quest: QuestDocument, now: Date): 
       if (served) return served;
     }
     // Not matched (another tab served it) or closed out: the reloaded state is the answer.
-    attempt = await settleAttempt(await reload(attempt), quest, now);
+    attempt = await settleAttempt(await reload(attempt, quest), quest, now);
   }
   return attempt;
 }
@@ -726,9 +743,10 @@ export async function putItem(
   user: UserDocument,
   index: number,
   body: PutAttemptItemPayload,
-  receivedAt?: Date
+  receivedAt?: Date,
+  load: LoadPlay = requireAttemptContext
 ): Promise<AttemptState> {
-  const { quest, attempt: loaded, now } = await requireAttemptContext(user, receivedAt);
+  const { quest, attempt: loaded, now } = await load(user, receivedAt);
   if (index >= loaded.items.length) {
     throw ApiError.badRequest('That question does not exist.', { index: 'Out of range.' });
   }
@@ -742,7 +760,7 @@ export async function putItem(
   let lastAction: LastAction | null = null;
   if (attempt.status === 'in_progress' && attempt.cursor === index && isLive(item, now)) {
     // Returns the written document, saving the reload round trip on the hot path.
-    const written = await QuizAttemptModel.findOneAndUpdate(
+    const written = await attemptsIn(quest).findOneAndUpdate(
       {
         _id: attempt._id,
         status: 'in_progress',
@@ -754,7 +772,7 @@ export async function putItem(
       answerUpdate(attempt, item, index, body, now),
       { new: true }
     ).lean<AttemptRow>();
-    attempt = await settleAttempt(written ?? (await reload(attempt)), quest, now);
+    attempt = await settleAttempt(written ?? (await reload(attempt, quest)), quest, now);
     if (written) lastAction = { accepted: true };
   }
   lastAction ??= rejectedAction(attempt, index, body);

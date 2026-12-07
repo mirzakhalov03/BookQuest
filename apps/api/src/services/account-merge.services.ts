@@ -8,6 +8,7 @@ import { NotificationModel } from '../models/notification.model.js';
 import { ParticipantModel } from '../models/participant.model.js';
 import { QuestModel } from '../models/quest.model.js';
 import { QuizAttemptModel } from '../models/quiz-attempt.model.js';
+import { QuizTrialModel } from '../models/quiz-trial.model.js';
 import { QuizModel } from '../models/quiz.model.js';
 import { UserModel, type UserDocument } from '../models/user.model.js';
 import { ApiError } from '../utils/api-error.js';
@@ -69,6 +70,9 @@ export async function mergeUsers(keep: UserDocument, drop: UserDocument): Promis
     for (const [model, field] of USER_REFS) {
       await model.updateMany({ [field]: drop._id }, { $set: { [field]: keep._id } }, { session });
     }
+    // One trial per person per quest: where both have one, the kept account's stands.
+    const ownTrials = await QuizTrialModel.distinct('quest', { user: keep._id }).session(session ?? null);
+    await QuizTrialModel.updateMany({ user: drop._id, quest: { $nin: ownTrials } }, { $set: { user: keep._id } }, { session });
     await QuizModel.updateMany(
       { 'corrections.by': drop._id },
       { $set: { 'corrections.$[c].by': keep._id } },

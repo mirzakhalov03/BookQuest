@@ -12,6 +12,8 @@ import { ResultsPage } from '@/features/results/ResultsPage';
 import { QuizPage } from '@/features/quiz/QuizPage';
 import { QuizReviewPage } from '@/features/quiz/QuizReviewPage';
 import { QuizPlayPage } from '@/features/quiz/QuizPlayPage';
+import { QuizTrialPage } from '@/features/quiz/QuizTrialPage';
+import { TrialSource } from '@/features/quiz/lib/quizSource';
 import { NotificationsPage } from '@/features/notifications/NotificationsPage';
 import { ProfilePage } from '@/features/profile/ProfilePage';
 import { VerifyPage } from '@/features/verify/VerifyPage';
@@ -60,6 +62,21 @@ export const router = createBrowserRouter([
             children: [
               { path: 'play', element: <QuizPlayPage /> },
               { path: 'review', element: <QuizReviewPage /> }
+            ]
+          },
+          // Here, not under /admin: the same screens in the same participant shell.
+          {
+            path: 'trial',
+            element: <RequireAdmin />,
+            children: [
+              {
+                element: <TrialSource />,
+                children: [
+                  { index: true, element: <QuizTrialPage /> },
+                  { path: 'play', element: <QuizPlayPage /> },
+                  { path: 'review', element: <QuizReviewPage /> }
+                ]
+              }
             ]
           }
         ]

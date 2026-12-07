@@ -62,6 +62,16 @@ export const quiz = {
     home: 'Back to home',
     prizes: 'See what you could win'
   },
+  /** An organiser's private run of the closed quiz. */
+  trial: {
+    label: 'Just for you',
+    note: 'One try, like everyone had. Your result is saved, but stays off the leaderboard.',
+    score: 'Your score',
+    backToScore: 'Back to your score',
+    backToAdmin: 'Back to admin',
+    notYetTitle: 'Not yet',
+    notYetBody: 'You can take the quiz yourself once it has closed for everyone.'
+  },
   completeLabel: 'Quiz complete',
   sealed: 'Your answers are in. Scores stay sealed until results are announced.',
   resultsOnDate: (date: string) => `Results on ${date}.`,

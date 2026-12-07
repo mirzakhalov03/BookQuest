@@ -10,6 +10,7 @@ import { errorMessage } from '@/lib/api/errorMessage';
 import { formatStopwatch } from '@/lib/format';
 import { useTelegramBackButton } from '@/hooks/useTelegramBackButton';
 import { useQuizReview } from './api/useQuizReview';
+import { useQuizSource } from './lib/quizSource';
 import { useT, type Messages } from '@/i18n';
 
 type ReviewItem = AttemptReview['items'][number];
@@ -19,7 +20,8 @@ const chipLabel = (item: ReviewItem, t: Messages['quiz']): string =>
 
 /** `/quiz/review` — own answers beside the key, read-only; opens with the results. */
 export function QuizReviewPage() {
-  useTelegramBackButton('/quiz');
+  const { home, isTrial } = useQuizSource();
+  useTelegramBackButton(home);
   const t = useT();
   const { data, error, refetch } = useQuizReview();
 
@@ -29,7 +31,7 @@ export function QuizReviewPage() {
       return (
         <Screen>
           <EmptyState title={t.quiz.reviewUnavailableTitle} body={errorMessage(error)} />
-          <Button to="/quiz" variant="quiet" className="self-center">
+          <Button to={home} variant="quiet" className="self-center">
             {t.quiz.backToQuiz}
           </Button>
         </Screen>
@@ -56,9 +58,9 @@ export function QuizReviewPage() {
           <ReviewCard key={item.index} item={item} total={data.items.length} />
         ))}
       </ol>
-      {/* Only reachable after results, when `/quiz` redirects to `/results` anyway. */}
-      <Button to="/results" variant="quiet" className="self-center">
-        {t.quiz.backToResults}
+      {/* The competition's review opens with the results, when `/quiz` redirects to `/results` anyway. */}
+      <Button to={isTrial ? home : '/results'} variant="quiet" className="self-center">
+        {isTrial ? t.quiz.trial.backToScore : t.quiz.backToResults}
       </Button>
     </Screen>
   );

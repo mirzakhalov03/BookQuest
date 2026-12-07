@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Activity, Plus } from 'lucide-react';
+import { Activity, PencilLine, Plus } from 'lucide-react';
 import type { QuizSummaryAdmin } from '@bookquest/shared';
 import { AdminScreen } from '@/layouts/AdminLayout';
 import { EmptyState } from '@/components/feedback/EmptyState';
@@ -37,6 +37,11 @@ export function QuizzesPage() {
             {showLive && (
               <Button to="/admin/quizzes/live" variant="quiet" className="min-h-11 px-4">
                 <Activity className="h-4 w-4" aria-hidden /> {t.live}
+              </Button>
+            )}
+            {quest?.phase === 'finished' && (
+              <Button to="/quiz/trial" variant="quiet" className="min-h-11 px-4">
+                <PencilLine className="h-4 w-4" aria-hidden /> {t.tryQuiz}
               </Button>
             )}
             <Button type="button" onClick={() => setCreating(true)} className="min-h-11 px-4">
