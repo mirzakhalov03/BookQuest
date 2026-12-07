@@ -12,6 +12,7 @@ import { ResultsPage } from '@/features/results/ResultsPage';
 import { QuizPage } from '@/features/quiz/QuizPage';
 import { QuizReviewPage } from '@/features/quiz/QuizReviewPage';
 import { QuizPlayPage } from '@/features/quiz/QuizPlayPage';
+import { OpinionsPage } from '@/features/opinions/OpinionsPage';
 import { NotificationsPage } from '@/features/notifications/NotificationsPage';
 import { ProfilePage } from '@/features/profile/ProfilePage';
 import { VerifyPage } from '@/features/verify/VerifyPage';
@@ -65,6 +66,8 @@ export const router = createBrowserRouter([
         ]
       },
       { path: '/results', element: <ResultsPage /> },
+      // Public to read; the composer asks for a session.
+      { path: '/feedback', element: <OpinionsPage /> },
       // What the QR code on a printed certificate opens: public, no session, works outside Telegram.
       { path: '/verify', element: <VerifyPage /> },
       { path: '/verify/:code', element: <VerifyPage /> },

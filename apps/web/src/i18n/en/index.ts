@@ -13,6 +13,7 @@ import { registration } from './registration';
 import { prizes } from './prizes';
 import { verify } from './verify';
 import { notifications } from './notifications';
+import { opinions } from './opinions';
 import { admin } from './admin';
 import { adminQuest } from './adminQuest';
 import { adminQuiz } from './adminQuiz';
@@ -34,6 +35,7 @@ export const en = {
   prizes,
   verify,
   notifications,
+  opinions,
   admin,
   adminQuest,
   adminQuiz

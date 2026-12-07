@@ -1,7 +1,7 @@
 export const nav = {
   sections: 'Sections',
   stage: 'Stage',
-  book: 'Book',
+  feedback: 'Opinions',
   quiz: 'Quiz',
   results: 'Results',
   prizes: 'Prizes',

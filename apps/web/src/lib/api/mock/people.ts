@@ -1,4 +1,4 @@
-import { certificateTier, formatPhone } from '@bookquest/shared';
+import { AVATARS, PODIUM_SIZE, certificateTier, formatPhone } from '@bookquest/shared';
 import type { StoredQuest } from './store';
 import type {
   CertificateData,
@@ -167,11 +167,14 @@ export function buildResults(takers: Participant[], quest: Quest, isFullBoard = 
     .sort((a, b) => b.score - a.score || a.durationMs - b.durationMs)
     .map((entry, index) => ({ rank: index + 1, ...entry }));
 
-  const podium = leaderboard.slice(0, 3);
+  const podium = leaderboard.slice(0, PODIUM_SIZE).map((entry) => ({
+    ...entry,
+    avatar: AVATARS[entry.number % AVATARS.length]!
+  }));
 
   return {
     podium,
-    leaderboard: isFullBoard ? leaderboard : podium,
+    leaderboard: isFullBoard ? leaderboard : leaderboard.slice(0, PODIUM_SIZE),
     finishedCount: leaderboard.length,
     isFullBoard,
     publishedAt: quest.resultsAt

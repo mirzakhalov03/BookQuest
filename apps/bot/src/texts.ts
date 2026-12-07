@@ -90,6 +90,10 @@ export const TEXTS = {
   groupPromptExpired:
     '⌛ Bu so‘rov eskirgan — javob yuborilmadi. «↩️ Javob berish» tugmasini qayta bosing.',
   groupDeliveryFailed: '❌ Yetkazilmadi — foydalanuvchi botni bloklagan bo‘lishi mumkin.',
+  opinionRemoved: 'Fikr o‘chirildi',
+  opinionRemovedBy: (name: string) => `🗑 O‘chirildi: ${name}`,
+  opinionAlreadyRemoved: 'Bu fikr allaqachon o‘chirilgan',
+  opinionRemoveFailed: 'O‘chirib bo‘lmadi. Birozdan so‘ng qayta urinib ko‘ring.',
   groupChatId: (id: number) =>
     `Bu guruh ID raqami: <code>${id}</code>\n\nFikr-mulohazalar shu yerga kelishi uchun uni ` +
     '<code>ADMIN_CHAT_ID</code> sifatida sozlang.'

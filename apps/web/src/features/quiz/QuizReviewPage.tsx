@@ -1,25 +1,38 @@
+import type { ReactNode } from 'react';
+import { Ban, CircleCheck, Clock, SkipForward, TimerOff, type LucideIcon } from 'lucide-react';
 import { TRUE_FALSE_OPTION_IDS, type AttemptReview } from '@bookquest/shared';
 import { Screen } from '@/components/layout/Screen';
 import { Button } from '@/components/ui/Button';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import { ErrorState } from '@/components/feedback/ErrorState';
 import { EmptyState } from '@/components/feedback/EmptyState';
+import { OpinionsLink } from '@/components/OpinionsLink';
 import { QuestionCard } from '@/components/quiz/QuestionCard';
 import { isNotFound } from '@/lib/api/client';
 import { errorMessage } from '@/lib/api/errorMessage';
-import { formatStopwatch } from '@/lib/format';
+import { formatDuration } from '@/lib/format';
+import { useAuth } from '@/lib/auth/useAuth';
+import { Avatar } from '@/features/profile/components/Avatar';
 import { useTelegramBackButton } from '@/hooks/useTelegramBackButton';
 import { useQuizReview } from './api/useQuizReview';
-import { useT, type Messages } from '@/i18n';
+import { useT } from '@/i18n';
 
 type ReviewItem = AttemptReview['items'][number];
 
-const chipLabel = (item: ReviewItem, t: Messages['quiz']): string =>
-  item.voided ? t.voided : t.outcome[item.outcome ?? 'unserved'];
+/** An icon and a number; the words stay for screen readers and on hover. */
+function Stat({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children?: ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 tabular-nums" title={label}>
+      <Icon className="size-[1.15em] shrink-0" aria-hidden="true" />
+      <span className="sr-only">{label}</span>
+      {children}
+    </span>
+  );
+}
 
-/** `/quiz/review` — own answers beside the key, read-only; opens with the results. */
+/** `/quiz/review` — own answers beside the key, what everyone else chose, and why; read-only, opens with the results. */
 export function QuizReviewPage() {
-  useTelegramBackButton('/quiz');
+  useTelegramBackButton('/results');
   const t = useT();
   const { data, error, refetch } = useQuizReview();
 
@@ -44,18 +57,23 @@ export function QuizReviewPage() {
 
   return (
     <Screen className="gap-8">
-      <header className="flex flex-col gap-1">
-        <p className="type-label">{t.quiz.yourAnswers}</p>
-        <h1 className="type-display m-0 text-3xl tabular-nums text-paper">
-          {data.score} / {data.total}
-        </h1>
-        <p className="m-0 text-taupe">{t.quiz.totalTime(formatStopwatch(data.durationMs))}</p>
+      <header className="flex flex-col gap-3">
+        <h1 className="type-display m-0 text-3xl text-paper">{t.quiz.analysisTitle}</h1>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-lg text-paper-dim">
+          <Stat icon={CircleCheck} label={t.quiz.correctAnswers}>
+            {data.score}/{data.total}
+          </Stat>
+          <Stat icon={Clock} label={t.quiz.timeSpent}>
+            {formatDuration(data.durationMs)}
+          </Stat>
+        </div>
       </header>
-      <ol className="m-0 flex list-none flex-col gap-10 p-0">
+      <ol className="m-0 flex list-none flex-col gap-4 p-0">
         {data.items.map((item) => (
-          <ReviewCard key={item.index} item={item} total={data.items.length} />
+          <ReviewCard key={item.index} item={item} total={data.items.length} respondents={data.respondents} />
         ))}
       </ol>
+      <OpinionsLink />
       {/* Only reachable after results, when `/quiz` redirects to `/results` anyway. */}
       <Button to="/results" variant="quiet" className="self-center">
         {t.quiz.backToResults}
@@ -64,15 +82,22 @@ export function QuizReviewPage() {
   );
 }
 
-function ReviewCard({ item, total }: { item: ReviewItem; total: number }) {
+function ReviewCard({ item, total, respondents }: { item: ReviewItem; total: number; respondents: number }) {
   const t = useT().quiz;
+  const { user } = useAuth();
   return (
-    <li className="flex flex-col gap-4">
+    <li className="flex flex-col gap-4 rounded-box border border-paper/10 bg-paper/[0.03] p-4">
       <div className="flex items-center justify-between gap-3 text-sm">
         <span className="type-label">{t.questionOf(item.index + 1, total)}</span>
-        <span className="flex items-center gap-2 text-taupe">
-          {item.elapsedMs != null && <span className="tabular-nums">{formatStopwatch(item.elapsedMs)}</span>}
-          <span className="rounded-chip border border-paper/15 px-2 py-0.5 text-paper-dim">{chipLabel(item, t)}</span>
+        <span className="flex items-center gap-3 text-taupe">
+          {item.voided && <Stat icon={Ban} label={t.voided} />}
+          {item.outcome === 'timeout' && <Stat icon={TimerOff} label={t.outcome.timeout} />}
+          {(item.outcome ?? 'unserved') === 'unserved' && <Stat icon={SkipForward} label={t.outcome.unserved} />}
+          {item.elapsedMs != null && (
+            <Stat icon={Clock} label={t.timeSpent}>
+              {formatDuration(item.elapsedMs)}
+            </Stat>
+          )}
         </span>
       </div>
       <QuestionCard
@@ -81,10 +106,23 @@ function ReviewCard({ item, total }: { item: ReviewItem; total: number }) {
         lockedOptionId={item.selectedOptionId}
         revealCorrectOptionId={item.correctOptionId}
         disabled
+        shareOf={(id) => (respondents > 0 ? Math.round(((item.picks[id] ?? 0) / respondents) * 100) : 0)}
+        // Your mascot stands on your pick.
+        selectedMark={
+          <span className="shrink-0" title={t.yourAnswer}>
+            <Avatar name={user?.participant?.fullName ?? user?.firstName ?? ''} avatar={user?.avatar} className="w-9" />
+            <span className="sr-only">{t.yourAnswer}</span>
+          </span>
+        }
         onSelect={() => {}}
       />
       {item.voided && <p className="m-0 text-sm text-taupe">{t.questionVoided}</p>}
-      {item.explanation && <p className="m-0 text-sm text-paper-dim">{item.explanation}</p>}
+      {item.explanation && (
+        <div className="flex flex-col gap-1 rounded-box bg-ash p-4">
+          <p className="m-0 text-sm font-semibold text-correct">{t.whyCorrect}</p>
+          <p className="m-0 whitespace-pre-line text-paper-dim">{item.explanation}</p>
+        </div>
+      )}
     </li>
   );
 }

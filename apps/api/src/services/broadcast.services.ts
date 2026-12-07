@@ -81,7 +81,7 @@ async function loadPhoto(photoUrl: string): Promise<TelegramPhoto> {
  */
 export async function sendBroadcast(
   { message, entities, photoUrl, captionAbove, buttons, audience }: CreateBroadcastPayload,
-  createdBy: UserDocument
+  createdBy: UserDocument | null
 ): Promise<Broadcast> {
   // Read before anything is written, so a bad photo fails the request instead of half a broadcast.
   const photo = photoUrl ? await loadPhoto(photoUrl) : null;
@@ -102,7 +102,7 @@ export async function sendBroadcast(
     captionAbove: above,
     buttons,
     audience,
-    createdBy: createdBy._id,
+    createdBy: createdBy?._id ?? null,
     status: 'sending',
     recipientCount: recipients.length,
     dmCount: dmTargets.length

@@ -4,6 +4,7 @@ import { logger } from '../config/logger.js';
 
 const UPSERT_TIMEOUT_MS = 5000;
 const INTERACTIONS_TIMEOUT_MS = 5000;
+const REMOVE_TIMEOUT_MS = 5000;
 
 /**
  * The bot's only write path (spec, Approach A) — everything goes through
@@ -83,4 +84,21 @@ export async function postInteractions(
     logger.warn({ err: error, count: items.length }, 'API unreachable for interaction batch');
     return 'retry';
   }
+}
+
+/** Never throws. 'gone' = someone removed it first. */
+export async function removeOpinion(id: string): Promise<'removed' | 'gone' | 'failed'> {
+  try {
+    const response = await fetch(`${env.API_BASE_URL}/bot/opinions/${id}`, {
+      method: 'DELETE',
+      headers: { 'X-Bot-Service-Token': env.BOT_SERVICE_TOKEN },
+      signal: AbortSignal.timeout(REMOVE_TIMEOUT_MS)
+    });
+    if (response.ok) return 'removed';
+    if (response.status === 404) return 'gone';
+    logger.error({ status: response.status, opinionId: id }, 'Could not remove an opinion');
+  } catch (error) {
+    logger.error({ err: error, opinionId: id }, 'API unreachable for removing an opinion');
+  }
+  return 'failed';
 }

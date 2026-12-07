@@ -1,10 +1,12 @@
-import { useMemo } from 'react';
-import type { Quest } from '@bookquest/shared';
+import { useMemo, useReducer } from 'react';
+import { isResultsOut, type Quest } from '@bookquest/shared';
 import { useCurrentQuest, useRefreshCurrentQuest } from '@/lib/api/quest';
+import { useQuestResults } from '@/lib/api/results';
 import { BookStage } from './components/BookStage';
 import { StageAside } from './components/StageAside';
 import { QuestAction } from './components/QuestAction';
 import { PrizesCta } from './components/PrizesCta';
+import { WinnersStage } from './components/WinnersStage';
 import { Countdown } from '@/components/ui/Countdown';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import { ErrorState } from '@/components/feedback/ErrorState';
@@ -29,11 +31,16 @@ export function HomePage() {
   const t = useT();
   const { data: quest, isPending, error, refetch } = useCurrentQuest();
   const refreshQuest = useRefreshCurrentQuest();
+  // `resultsAt` passing changes nothing in the quest itself, so the refetch alone wouldn't re-render.
+  const [, recheckClock] = useReducer((n: number) => n + 1, 0);
+
+  const resultsOut = quest !== undefined && isResultsOut(quest);
+  const results = useQuestResults({ enabled: resultsOut });
 
   // Memoised on the ISO string, not recreated every render — a fresh Date
   // instance each render would change useCountdown's effect dependency every
   // time, re-firing the effect and looping (setTime -> render -> new Date ->
-  // ...). `null` (the `finished` phase) flows straight through to a frozen
+  // ...). `null` (results are out) flows straight through to a frozen
   // `useCountdown(null)`.
   const targetIso = quest ? countdownTargetIso(quest) : null;
   const target = useMemo(() => (targetIso ? new Date(targetIso) : null), [targetIso]);
@@ -66,6 +73,23 @@ export function HomePage() {
     );
   }
 
+  if (resultsOut && results.isPending) return <LoadingState label={t.results.loading} />;
+
+  // Nobody finished, or the results didn't load: the book keeps the stage, and the button still leads to `/results`.
+  const winners = resultsOut ? (results.data?.podium ?? []) : [];
+  if (winners.length > 0) {
+    return (
+      // Clipped: the side beams reach past the screen edge.
+      <div className="view--home flex flex-1 flex-col overflow-x-clip" data-phase={quest.phase}>
+        <TopBar year={quest.year} />
+        <main className="home">
+          <WinnersStage book={quest.book} winners={winners} />
+          <QuestAction quest={quest} />
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="view--home flex flex-1 flex-col" data-phase={quest.phase}>
       <TopBar year={quest.year} />
@@ -89,10 +113,13 @@ export function HomePage() {
         </div>
 
         <Countdown
-          label={t.home.countdown[quest.phase]}
+          label={quest.phase === 'finished' && target ? t.results.publishedIn : t.home.countdown[quest.phase]}
           target={target}
           dateText={countdownDateText(quest, t)}
-          onComplete={refreshQuest}
+          onComplete={() => {
+            refreshQuest();
+            recheckClock();
+          }}
         />
 
         <QuestAction quest={quest} />
@@ -102,7 +129,7 @@ export function HomePage() {
   );
 }
 
-/** `null` means frozen — `finished` has nothing left to count down to. */
+/** `null` means frozen — once results are out there is nothing left to count down to. */
 function countdownTargetIso(quest: Quest): string | null {
   switch (quest.phase) {
     case 'upcoming':
@@ -112,7 +139,7 @@ function countdownTargetIso(quest: Quest): string | null {
     case 'quiz':
       return quest.quizClosesAt;
     case 'finished':
-      return null;
+      return isResultsOut(quest) ? null : quest.resultsAt;
   }
 }
 
@@ -125,10 +152,8 @@ function countdownTargetIso(quest: Quest): string | null {
 
 
 /**
- * The line under the clock. `finished` is the one phase where it names a
- * date other than the countdown's own (frozen) target — the prototype's
- * `setState('finished')` does the same, pointing at `resultsAt` instead of
- * repeating the quiz's close time.
+ * The line under the clock. `finished` names `resultsAt`, not the quiz's
+ * close time, whether the clock is still running to it or frozen after it.
  */
 function countdownDateText(quest: Quest, t: Messages): string {
   switch (quest.phase) {

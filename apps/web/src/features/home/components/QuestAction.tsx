@@ -28,12 +28,12 @@ export function QuestAction({ quest }: QuestActionProps) {
     navigate(path);
   };
 
-  // The gold "finished" row outranks registration entirely: everyone,
+  // The "finished" row outranks registration entirely: everyone,
   // registered or not, gets the same button once there is a result to see.
   if (quest.phase === 'finished') {
     return (
       <Act>
-        <PrimaryButton variant="gold" onClick={() => go('/results')}>
+        <PrimaryButton onClick={() => go('/results')}>
           {t.home.viewResults}
         </PrimaryButton>
         <p className="act__sub">{t.home.certificatesOnTheWay}</p>
@@ -99,12 +99,10 @@ function Act({ children }: { children: ReactNode }) {
 }
 
 function PrimaryButton({
-  variant = 'primary',
   beckon = false,
   onClick,
   children
 }: {
-  variant?: 'primary' | 'gold';
   /** Pulses to draw the eye — only for the first thing a newcomer should tap. */
   beckon?: boolean;
   onClick: () => void;
@@ -114,7 +112,7 @@ function PrimaryButton({
     // The prototype's `.btn--wide { width: min(100%, 22rem) }` — full width on
     // a narrow phone, capped once `.act` (100% of the unconstrained `.home`)
     // gets wide enough that an edge-to-edge button would look like a banner.
-    <Button variant={variant} className={`group w-full max-w-[22rem] ${beckon ? 'btn--beckon' : ''}`} onClick={onClick}>
+    <Button className={`group w-full max-w-[22rem] ${beckon ? 'btn--beckon' : ''}`} onClick={onClick}>
       <span>{children}</span>
       <ArrowIcon />
     </Button>

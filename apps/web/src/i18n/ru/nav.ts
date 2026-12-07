@@ -3,7 +3,7 @@ import type { nav as En } from '../en/nav';
 export const nav: typeof En = {
   sections: 'Разделы',
   stage: 'Главная',
-  book: 'Книга',
+  feedback: 'Отзывы',
   quiz: 'Тест',
   results: 'Итоги',
   prizes: 'Призы',

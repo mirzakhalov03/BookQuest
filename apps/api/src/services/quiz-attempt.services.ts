@@ -18,6 +18,7 @@ import { quizDrillCrashAfterFinalize } from '../config/env.js';
 import { logger } from '../config/logger.js';
 import type { QuestDocument, QuestRow } from '../models/quest.model.js';
 import { QuizAttemptModel, type AttemptItemRow, type AttemptRow } from '../models/quiz-attempt.model.js';
+import { QuizModel } from '../models/quiz.model.js';
 import { ResultModel } from '../models/result.model.js';
 import type { UserDocument } from '../models/user.model.js';
 import { ApiError } from '../utils/api-error.js';
@@ -486,11 +487,41 @@ export async function getOverview(user: UserDocument, now = new Date()): Promise
 
 /* ── Review (§8.1) ──────────────────────────────────────────────────────── */
 
+type Picks = Map<string, Record<string, number>>;
+
+/** Per question, how many finishers of this quiz chose each option. Ids survive shuffling, so attempts line up. */
+async function countPicks(quest: Types.ObjectId, quiz: Types.ObjectId): Promise<{ picks: Picks; respondents: number }> {
+  const finished = { quest, quiz, status: 'completed' as const };
+  const [rows, respondents] = await Promise.all([
+    QuizAttemptModel.aggregate<{ _id: { question: string; option: string }; count: number }>([
+      { $match: finished },
+      { $unwind: '$items' },
+      { $match: { 'items.selectedOptionId': { $type: 'string' } } },
+      { $group: { _id: { question: '$items.questionId', option: '$items.selectedOptionId' }, count: { $sum: 1 } } }
+    ]),
+    QuizAttemptModel.countDocuments(finished)
+  ]);
+
+  const picks: Picks = new Map();
+  for (const { _id, count } of rows) picks.set(_id.question, { ...picks.get(_id.question), [_id.option]: count });
+  return { picks, respondents };
+}
+
+/** From the quiz itself, not the attempt's snapshot: explanations are often written after the quiz closes. */
+async function currentExplanations(quiz: Types.ObjectId): Promise<Map<string, string | null | undefined>> {
+  const row = await QuizModel.findById(quiz).select('questions.id questions.explanation').lean();
+  return new Map(row?.questions.map((question) => [question.id, question.explanation]));
+}
+
 /** The only participant path that serialises the answer key: gated on results and a completed attempt. */
 export async function getReview(user: UserDocument, now = new Date()): Promise<AttemptReview> {
   const { quest, attempt } = await requireAttemptContext(user);
   if (now < quest.resultsAt) throw ApiError.notFound(MSG.reviewLocked, { reason: 'results_not_published' });
   if (attempt.status !== 'completed') throw ApiError.notFound(MSG.reviewUnavailable, { reason: 'review_unavailable' });
+  const [{ picks, respondents }, explanations] = await Promise.all([
+    countPicks(quest._id, attempt.quiz),
+    currentExplanations(attempt.quiz)
+  ]);
   return {
     items: attempt.items.map((item, index) => ({
       index,
@@ -502,8 +533,10 @@ export async function getReview(user: UserDocument, now = new Date()): Promise<A
       isCorrect: item.isCorrect ?? null,
       voided: item.voided,
       elapsedMs: item.elapsedMs ?? null,
-      explanation: item.explanation ?? null
+      explanation: explanations.get(item.questionId) ?? item.explanation ?? null,
+      picks: picks.get(item.questionId) ?? {}
     })),
+    respondents,
     score: attempt.score ?? 0,
     total: attempt.total ?? 0,
     durationMs: attempt.durationMs ?? 0

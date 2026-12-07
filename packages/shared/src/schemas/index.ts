@@ -11,3 +11,4 @@ export * from './formatted-text.js';
 export * from './notification.js';
 export * from './interaction.js';
 export * from './quiz.js';
+export * from './opinion.js';

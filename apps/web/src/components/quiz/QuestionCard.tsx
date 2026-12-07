@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import type { QuestionType } from '@bookquest/shared';
 import { OptionButton, type OptionState } from './OptionButton';
 import { useT } from '@/i18n';
@@ -10,6 +10,10 @@ interface QuestionCardProps {
   /** Admin preview and review only; never set during play. */
   revealCorrectOptionId?: string | null;
   disabled?: boolean;
+  /** Review only: the percentage of readers behind each option, by id. */
+  shareOf?: (optionId: string) => number;
+  /** Review only: marks the reader's own pick. */
+  selectedMark?: ReactNode;
   onSelect: (optionId: string) => void;
 }
 
@@ -25,6 +29,8 @@ export function QuestionCard({
   lockedOptionId = null,
   revealCorrectOptionId = null,
   disabled = false,
+  shareOf,
+  selectedMark,
   onSelect
 }: QuestionCardProps) {
   const { type, prompt, options } = question;
@@ -64,7 +70,8 @@ export function QuestionCard({
       <h2 className="m-0 select-none break-words text-xl font-semibold leading-snug text-paper md:text-2xl">
         {prompt}
       </h2>
-      <div className={isTrueFalse ? 'grid grid-cols-2 gap-3' : 'flex flex-col gap-3'}>
+      {/* Side by side only while playing: in review each option also carries a percentage and a mark. */}
+      <div className={isTrueFalse && !shareOf ? 'grid grid-cols-2 gap-3' : 'flex flex-col gap-3'}>
         {options.map((option, index) => (
           <OptionButton
             key={option.id}
@@ -73,6 +80,8 @@ export function QuestionCard({
             text={isTrueFalse ? (option.id === 'true' ? t.trueLabel : t.falseLabel) : option.text}
             state={stateOf(option.id)}
             disabled={disabled}
+            share={shareOf?.(option.id)}
+            mark={option.id === selectedOptionId ? selectedMark : undefined}
             onClick={() => onSelect(option.id)}
           />
         ))}

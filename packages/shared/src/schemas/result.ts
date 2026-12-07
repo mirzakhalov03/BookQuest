@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AVATARS } from '../constants/avatar.js';
 
 export const resultEntrySchema = z.object({
   rank: z.number().int().positive(),
@@ -12,8 +13,17 @@ export const resultEntrySchema = z.object({
 
 export type ResultEntry = z.infer<typeof resultEntrySchema>;
 
+/** The five prize places. */
+export const PODIUM_SIZE = 5;
+
+/** A winner also brings their mascot to the podium; null = initials. */
+export const podiumEntrySchema = resultEntrySchema.extend({ avatar: z.enum(AVATARS).nullable() });
+
+export type PodiumEntry = z.infer<typeof podiumEntrySchema>;
+
 export const questResultsSchema = z.object({
-  podium: z.array(resultEntrySchema),
+  /** Up to `PODIUM_SIZE`, in rank order. Public. */
+  podium: z.array(podiumEntrySchema),
   /** Signed out, only the podium rows; signed in, everyone. */
   leaderboard: z.array(resultEntrySchema),
   /** How many finished, so a signed-out viewer knows what the full board holds. */

@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useFieldSize } from './fieldSize';
 
-type Variant = 'primary' | 'gold' | 'quiet';
+type Variant = 'primary' | 'gold' | 'outline' | 'quiet';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
@@ -17,6 +17,8 @@ const VARIANTS: Record<Variant, string> = {
   primary:
     'bg-ember text-[#170F09] shadow-[0_0_0_1px_rgba(255,190,120,0.22)_inset,0_10px_30px_-14px_rgba(226,99,42,0.7),0_2px_0_0_var(--color-ember-deep)] hover:bg-[#EC6E33]',
   gold: 'bg-gold text-[#170F09] shadow-[0_0_0_1px_rgba(255,233,178,0.25)_inset,0_10px_30px_-14px_rgba(200,162,74,0.7),0_2px_0_0_#8A6C25] hover:bg-[#D5AF57]',
+  // Beside a primary: the same size, without competing for the eye.
+  outline: 'border border-ember/60 bg-ember/10 text-paper hover:bg-ember/20',
   quiet: 'text-taupe hover:text-paper-dim'
 };
 

@@ -33,6 +33,10 @@
   --color-error: #e9976a;
   --color-error-line: #b2532a;
 
+  /* Quiz answers only: right and wrong read at a glance */
+  --color-correct: #8fdc9a;
+  --color-wrong: #ff7a70;
+
   /* One family, two widths */
   --font-display: 'Archivo', 'Roboto Flex', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --font-sans: 'Archivo', 'Roboto Flex', 'Helvetica Neue', Helvetica, Arial, sans-serif;

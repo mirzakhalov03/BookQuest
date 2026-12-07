@@ -6,7 +6,6 @@ export const results: typeof En = {
   loading: 'Подсчитываем баллы…',
   nobodyTitle: 'Тест никто не прошёл',
   nobodyBody: 'Итоги подведены, но в этом году никто не отправил ответы.',
-  published: (date) => `Опубликовано ${date}`,
   fullLeaderboard: 'Полный рейтинг',
   nothingTitle: 'Пока нечего публиковать',
   nothingBody: 'Между сезонами конкурс не проводится. Загляните, когда откроется следующий.',
@@ -16,5 +15,8 @@ export const results: typeof En = {
   // The verb agrees with the count: «прошёл 21 читатель», «прошли 3 читателя».
   finishedPrompt: (count, n) =>
     `Тест ${pluralRu(count, 'прошёл', 'прошли', 'прошли')} ${n} ${pluralRu(count, 'читатель', 'читателя', 'читателей')}. Войдите, чтобы увидеть полный рейтинг и своё место.`,
-  reviewYourAnswers: 'Посмотреть свои ответы'
+  you: 'Вы',
+  yourResult: 'Ваш результат',
+  amongFinishers: (count, n) => `среди ${n} ${pluralRu(count, 'участника', 'участников', 'участников')}`,
+  quizAnalysis: 'Разбор теста'
 };
