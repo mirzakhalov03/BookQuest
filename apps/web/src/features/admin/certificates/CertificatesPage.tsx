@@ -14,7 +14,7 @@ import { DesignsSection } from './DesignsSection';
 import { RecipientList } from './RecipientList';
 
 /**
- * `/admin/certificates` — the designs, who gets which, then sending. Every
+ * `/admin/certificates` — sending, then the designs and who gets which. Every
  * image is the server's own render, so this page can't drift from what's delivered.
  */
 export function CertificatesPage() {
@@ -45,6 +45,8 @@ function Certificates({ quest }: { quest: AdminQuest }) {
             actions={<RefreshButton onRefresh={() => void query.refetch()} refreshing={query.isFetching} />}
           />
 
+          <CertificateDelivery resultsAt={quest.resultsAt} />
+
           <DesignsSection quest={quest} builtInArt={builtInArt} />
 
           <section className="flex flex-col gap-3">
@@ -59,8 +61,6 @@ function Certificates({ quest }: { quest: AdminQuest }) {
               </>
             )}
           </section>
-
-          <CertificateDelivery resultsAt={quest.resultsAt} />
         </AdminScreen>
       )}
     </AdminQuery>
