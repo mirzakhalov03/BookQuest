@@ -1,0 +1,19 @@
+apps/web/src/features/admin/certificates/CertificatesPage.tsx
+  s_fcc43a8f8d1080::t_11b775f41fad76 17,48-49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "909751fbf03049831cca43ee5b3fa4a9049a4fe4",
+  "prompts": {},
+  "sessions": {
+    "s_fcc43a8f8d1080": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f01a50e0-161e-4dde-9dfc-a48065135e69",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
