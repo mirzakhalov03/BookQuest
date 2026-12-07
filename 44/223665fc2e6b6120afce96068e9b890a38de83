@@ -1,0 +1,79 @@
+apps/api/src/controllers/admin/quiz-trial.controllers.ts
+  s_f3458a138a76e0::t_cc170c9ede7090 1-40
+apps/api/src/models/quiz-attempt.model.ts
+  s_f3458a138a76e0::t_f8dc4e552e34e3 44
+apps/api/src/models/quiz-trial.model.ts
+  s_f3458a138a76e0::t_411a7dc6e2f807 1-18
+apps/api/src/routes/admin/index.ts
+  s_f3458a138a76e0::t_c9aa910b383ff0 10,27
+apps/api/src/routes/admin/quiz-trial.routes.ts
+  s_f3458a138a76e0::t_5daad2e1f6a5b9 1-27
+apps/api/src/services/account-merge.services.ts
+  s_f3458a138a76e0::t_a04c846c2cc313 11,73-75
+apps/api/src/services/quiz-attempt.services.ts
+  s_f3458a138a76e0::t_ec6574f6554c91 21,45-46,105-106,111-117,124,128,150,160,173,177-178,195,229-230,232,244,262-263,275,277,425,461,503-504,534,567,597,645-646,654-659,665,675,677,693,746-747,749,763,775
+apps/api/src/services/quiz-trial.services.ts
+  s_f3458a138a76e0::t_ae849ae9e0c3a9 1-145
+apps/web/src/app/router.tsx
+  s_f3458a138a76e0::t_112a141d4ebc06 15-16,66-80
+apps/web/src/features/admin/quizzes/QuizzesPage.tsx
+  s_f3458a138a76e0::t_d03eab2252287e 2,42-46
+apps/web/src/features/quiz/QuizPlayPage.tsx
+  s_f3458a138a76e0::t_d1f5fbce17d41c 3,14,45,141,163,204,211,213-215,223,229,234-235,244,251
+apps/web/src/features/quiz/QuizReviewPage.tsx
+  s_f3458a138a76e0::t_5ade20c8858637 13,23-24,34,61-63
+apps/web/src/features/quiz/QuizTrialPage.tsx
+  s_f3458a138a76e0::t_fa44e7fef240c5 1-65
+apps/web/src/features/quiz/api/quizKeys.ts
+  s_f3458a138a76e0::t_ce8e9984db1d8a 1-11
+apps/web/src/features/quiz/api/useAttempt.ts
+  s_f3458a138a76e0::t_1d09b2019e93ff 7-8,82-83,102-106,138,141,143-144,171,182,185,187,196-197,221,223,232,238,245,248,257,261-262,289,315,336,339,374,381,404
+apps/web/src/features/quiz/api/useQuizOverview.ts
+  s_f3458a138a76e0::t_b540ab3949e28a 5,9,11-12
+apps/web/src/features/quiz/api/useQuizReview.ts
+  s_f3458a138a76e0::t_7504f49e97b269 4,8,10-11
+apps/web/src/features/quiz/components/CompletionScreen.tsx
+  s_f3458a138a76e0::t_f57e35cc565bd3 2-3,7,10,13-15,21-22,25-26,46-50,52-66,68-101,117
+apps/web/src/features/quiz/components/OverviewCard.tsx
+  s_f3458a138a76e0::t_165e9f79457402 8,24,36,45,53,56,61,65,70,74,77,85,87,92,95,100
+apps/web/src/features/quiz/components/StartButton.tsx
+  s_f3458a138a76e0::t_a8e3eb08dbbdcf 1-47
+apps/web/src/features/quiz/components/StartCta.tsx
+  s_f3458a138a76e0::t_e772c3daaf4487 1,7,30
+apps/web/src/features/quiz/lib/quizSource.tsx
+  s_f3458a138a76e0::t_b54558696603b4 1-28
+apps/web/src/i18n/en/adminQuiz.ts
+  s_f3458a138a76e0::t_e3921cbad828e6 23
+apps/web/src/i18n/en/quiz.ts
+  s_f3458a138a76e0::t_f8b85a274d792f 65-74
+apps/web/src/i18n/ru/adminQuiz.ts
+  s_f3458a138a76e0::t_33ecb8675889f9 23
+apps/web/src/i18n/ru/quiz.ts
+  s_f3458a138a76e0::t_8425d5b193aba6 64-72
+apps/web/src/i18n/uz/adminQuiz.ts
+  s_f3458a138a76e0::t_9be0dfefbdf764 22
+apps/web/src/i18n/uz/quiz.ts
+  s_f3458a138a76e0::t_03c5a171aece4f 65-73
+apps/web/src/layouts/AppLayout.tsx
+  s_f3458a138a76e0::t_c8acf49d680481 37-38
+docs/superpowers/plans/2026-12-07-admin-quiz-trial.md
+  s_f3458a138a76e0::t_cadae967e05a78 1-25
+docs/superpowers/specs/2026-12-07-admin-quiz-trial-design.md
+  s_f3458a138a76e0::t_526dba0fac1a1b 1-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "44223665fc2e6b6120afce96068e9b890a38de83",
+  "prompts": {},
+  "sessions": {
+    "s_f3458a138a76e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7ba1a64f-8a26-4e88-8a5b-4c3764a72ffe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
