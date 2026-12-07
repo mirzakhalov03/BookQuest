@@ -9,7 +9,8 @@ export const OPINION_MAX_LENGTH = 1000;
 export const opinionSchema = z.object({
   id: z.string(),
   body: z.string(),
-  authorName: z.string(),
+  /** Organisers only, like the mascot: to everyone else the chat is anonymous. */
+  authorName: z.string().nullable(),
   authorAvatar: z.enum(AVATARS).nullable(),
   /** The viewer wrote it, so they can edit it. */
   isMine: z.boolean(),

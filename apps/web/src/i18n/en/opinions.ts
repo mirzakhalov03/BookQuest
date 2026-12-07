@@ -4,7 +4,7 @@ export const opinions = {
   title: 'Opinions',
   cta: 'Your thoughts on our project',
   loading: 'Opening the chat…',
-  summary: (count: number, n: string) => `${n} ${pluralEn(count, 'message', 'messages')} · visible to everyone`,
+  summary: (count: number, n: string) => `${n} ${pluralEn(count, 'message', 'messages')} · only organisers see names`,
   placeholder: 'Write your opinion…',
   send: 'Send',
   signIn: 'Sign in to write',
@@ -21,5 +21,6 @@ export const opinions = {
   delete: 'Delete',
   deleteTitle: 'Delete this message?',
   deleteBody: 'It disappears for everyone and can’t be brought back.',
-  you: 'You'
+  you: 'You',
+  anonymous: 'Anonymous'
 };

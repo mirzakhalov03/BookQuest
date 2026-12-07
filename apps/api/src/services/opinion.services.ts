@@ -8,7 +8,7 @@ import { isAdmin, upsertUserFromTelegramProfile } from './user.services.js';
 
 const PAGE_SIZE = 30;
 
-/** Newest first. Public: the viewer only decides what can be deleted. */
+/** Newest first. Public, but only organisers are told who wrote what. */
 export async function listOpinions(viewer: UserDocument | null, cursor?: string): Promise<OpinionPage> {
   const [rows, total] = await Promise.all([
     OpinionModel.find(cursor ? { _id: { $lt: cursor } } : {})
@@ -57,12 +57,17 @@ export async function deleteOpinion(id: string): Promise<void> {
 }
 
 async function announced(row: OpinionRow, author: UserDocument): Promise<Opinion> {
-  const opinion = (await toDtos([row], author))[0]!;
-  alertOpinion(opinion, author);
-  return opinion;
+  const [named] = await toDtos([row], author, true);
+  alertOpinion(named!, author);
+  return (await toDtos([row], author))[0]!;
 }
 
-async function toDtos(rows: OpinionRow[], viewer: UserDocument | null): Promise<Opinion[]> {
+/** `withAuthors` overrides the viewer only for the organisers' group alert. */
+async function toDtos(
+  rows: OpinionRow[],
+  viewer: UserDocument | null,
+  withAuthors = viewer !== null && isAdmin(viewer)
+): Promise<Opinion[]> {
   const userIds = rows.map((row) => row.user);
   const [users, participants] = await Promise.all([
     UserModel.find({ _id: { $in: userIds } }).select('firstName lastName avatar').lean(),
@@ -80,8 +85,11 @@ async function toDtos(rows: OpinionRow[], viewer: UserDocument | null): Promise<
     return {
       id: String(row._id),
       body: row.body,
-      authorName: fullNameByUser.get(userId) ?? [user.firstName, user.lastName].filter(Boolean).join(' '),
-      authorAvatar: isAvatarId(user.avatar) ? user.avatar : null,
+      authorName: withAuthors
+        ? (fullNameByUser.get(userId) ?? [user.firstName, user.lastName].filter(Boolean).join(' '))
+        : null,
+      // The winners' mascots are on the podium, so a mascot would give them away.
+      authorAvatar: withAuthors && isAvatarId(user.avatar) ? user.avatar : null,
       isMine: viewer?.id === userId,
       canDelete: viewerIsAdmin,
       createdAt: row.createdAt.toISOString(),

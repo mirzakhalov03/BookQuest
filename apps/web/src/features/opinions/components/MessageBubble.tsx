@@ -27,18 +27,18 @@ export function MessageBubble({ message, startsRun, endsRun, onEdit, onDelete }:
 
   return (
     <li data-message={message.id} className={`msg ${isMine ? 'msg--mine' : ''} ${startsRun ? 'msg--first' : ''} ${endsRun ? 'msg--last' : ''}`}>
-      {!isMine && (
+      {!isMine && authorName !== null && (
         <span className="msg__avatar">
           {endsRun && <Avatar name={authorName} avatar={message.authorAvatar} className="w-full" />}
         </span>
       )}
       <div className="msg__bubble">
-        {startsRun && !isMine ? (
+        {startsRun && !isMine && authorName !== null ? (
           <p className="msg__name" style={{ color: colorOf(authorName) }}>
             {authorName}
           </p>
         ) : (
-          <span className="sr-only">{isMine ? t.you : authorName}</span>
+          <span className="sr-only">{isMine ? t.you : (authorName ?? t.anonymous)}</span>
         )}
         <p className="msg__body">
           {message.body}

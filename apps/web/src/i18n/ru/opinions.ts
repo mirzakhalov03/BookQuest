@@ -4,7 +4,7 @@ export const opinions: typeof En = {
   title: 'Отзывы',
   cta: 'Ваше мнение о проекте',
   loading: 'Загружаем отзывы…',
-  summary: (_count, n) => `Сообщений: ${n} · видно всем`,
+  summary: (_count, n) => `Сообщений: ${n} · имена видят только организаторы`,
   placeholder: 'Напишите отзыв…',
   send: 'Отправить',
   signIn: 'Войдите, чтобы написать',
@@ -21,5 +21,6 @@ export const opinions: typeof En = {
   delete: 'Удалить',
   deleteTitle: 'Удалить это сообщение?',
   deleteBody: 'Оно исчезнет для всех, вернуть его будет нельзя.',
-  you: 'Вы'
+  you: 'Вы',
+  anonymous: 'Аноним'
 };

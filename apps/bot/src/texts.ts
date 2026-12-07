@@ -88,15 +88,13 @@ export const TEXTS = {
   ratingThanks: 'Bahoyingiz uchun rahmat! 💛',
   ratingPrompt:
     'Bahoyingiz uchun rahmat! 💛\n\n' +
-    'Loyihada sizga eng ko‘p nima yoqdi yoki nimani yaxshilashimiz mumkin? Fikringizni shu yerga yozing.\n\n' +
-    '👥 Yozganingiz ilovadagi «Fikrlar» bo‘limida ismingiz bilan hammaga ko‘rinadi.',
+    'Loyihada sizga eng ko‘p nima yoqdi yoki nimani yaxshilashimiz mumkin? Fikringizni shu yerga yozing.',
   opinionThanks:
     'Fikringiz uchun katta rahmat! Bu biz uchun juda qadrli 💛\n\n' +
     'Yana aytmoqchi bo‘lgan gapingiz bo‘lsa, quyidagi tugmani bosing 👇',
   moreOpinionButton: '💬 Fikr bildirish',
   moreOpinionPrompt:
-    'Marhamat, yozing ✍️\n\n' +
-    '👥 Bu ham «Fikrlar» bo‘limida hammaga ko‘rinadi. Shaxsiy savol uchun «💬 Savol va takliflar» tugmasini bosing.',
+    'Marhamat, fikringizni yozing ✍️\n\nSavolingiz bo‘lsa, «💬 Savol va takliflar» tugmasini bosing.',
 
   // Project rating — what organizers see in the group. HTML; names arrive already escaped.
   groupRatingHeader: (score: number) => `⭐ <b>Yangi baho: ${score}/10</b>`,

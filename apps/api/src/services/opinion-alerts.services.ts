@@ -19,7 +19,7 @@ export function alertOpinion(opinion: Opinion, author: UserDocument): void {
 }
 
 async function deliver(chatId: string, opinion: Opinion, author: UserDocument): Promise<void> {
-  const name = `<b>${escapeHtml(opinion.authorName)}</b>`;
+  const name = `<b>${escapeHtml(opinion.authorName ?? '')}</b>`;
   const text = [
     opinion.editedAt ? '✏️ <b>Fikr tahrirlandi</b>' : '💭 <b>Yangi fikr</b>',
     `👤 ${name}${author.username ? ` · @${escapeHtml(author.username)}` : ''}`,

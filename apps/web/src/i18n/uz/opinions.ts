@@ -4,7 +4,7 @@ export const opinions: typeof En = {
   title: 'Fikrlar',
   cta: 'Loyihamiz haqida fikrlaringiz',
   loading: 'Fikrlar yuklanmoqda…',
-  summary: (_count, n) => `${n} ta fikr · hammaga ko‘rinadi`,
+  summary: (_count, n) => `${n} ta fikr · ismlar faqat tashkilotchilarga ko‘rinadi`,
   placeholder: 'Fikringizni yozing…',
   send: 'Yuborish',
   signIn: 'Fikr yozish uchun kiring',
@@ -21,5 +21,6 @@ export const opinions: typeof En = {
   delete: 'O‘chirish',
   deleteTitle: 'Bu fikr o‘chirilsinmi?',
   deleteBody: 'U hamma uchun yo‘qoladi va uni qaytarib bo‘lmaydi.',
-  you: 'Siz'
+  you: 'Siz',
+  anonymous: 'Anonim'
 };

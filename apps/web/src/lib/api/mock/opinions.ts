@@ -18,7 +18,10 @@ let items: Opinion[] = [
   editedAt: null
 })) as Opinion[];
 
-export const listOpinions = (): OpinionPage => ({ items, nextCursor: null, total: items.length });
+// As the API does: who wrote it is for organisers only.
+const anonymous = (item: Opinion): Opinion => (item.canDelete ? item : { ...item, authorName: null, authorAvatar: null });
+
+export const listOpinions = (): OpinionPage => ({ items: items.map(anonymous), nextCursor: null, total: items.length });
 
 export function createOpinion(user: SessionUser, body: string): Opinion {
   const opinion: Opinion = {

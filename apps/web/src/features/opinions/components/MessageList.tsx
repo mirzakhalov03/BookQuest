@@ -9,6 +9,8 @@ const dayOf = (message: Opinion) => new Date(message.createdAt).toDateString();
 const continues = (a: Opinion | undefined, b: Opinion | undefined) =>
   a !== undefined &&
   b !== undefined &&
+  // Anonymous neighbours may be different people.
+  (a.isMine || a.authorName !== null) &&
   a.authorName === b.authorName &&
   a.authorAvatar === b.authorAvatar &&
   a.isMine === b.isMine &&
