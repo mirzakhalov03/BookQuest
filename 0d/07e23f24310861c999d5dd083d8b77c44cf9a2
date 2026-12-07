@@ -1,0 +1,273 @@
+apps/api/package.json
+  s_f3458a138a76e0::t_08449c69d3891c 32,44,51
+apps/api/src/certificates/artwork.tsx
+  s_f3458a138a76e0::t_a028a2fd09df9e 70
+apps/api/src/certificates/edition-art.ts
+  s_f3458a138a76e0::t_47e02a3924388d 1-120
+apps/api/src/certificates/render.ts
+  s_f3458a138a76e0::t_183e1c4b1a2e87 9,11-12,18-19,90-98,101,105,117
+apps/api/src/certificates/template.tsx
+  s_f3458a138a76e0::t_222a497bf2d855 5,34,37
+apps/api/src/controllers/admin/certificate.controllers.ts
+  s_f3458a138a76e0::t_e6f399096fd11a 2,4,17-36
+apps/api/src/controllers/bot.controllers.ts
+  s_f3458a138a76e0::t_067732ecb70c3b 2,5,15-19
+apps/api/src/controllers/opinion.controllers.ts
+  s_f3458a138a76e0::t_b110f827966fdc 1-32
+apps/api/src/middlewares/rate-limit.middleware.ts
+  s_f3458a138a76e0::t_87fcd051712dd2 110-118
+apps/api/src/models/broadcast.model.ts
+  s_f3458a138a76e0::t_65bb464626475d 20-21
+apps/api/src/models/opinion.model.ts
+  s_f3458a138a76e0::t_8ee1abf350958c 1-14
+apps/api/src/models/quest.model.ts
+  s_f3458a138a76e0::t_1a9a7020a7cc7a 89-90
+apps/api/src/models/rating.model.ts
+  s_f3458a138a76e0::t_8597ef110f8bee 1-19
+apps/api/src/routes/admin/certificate.routes.ts
+  s_f3458a138a76e0::t_18c5c8c05b13d5 3-4,10-20
+apps/api/src/routes/bot.routes.ts
+  s_f3458a138a76e0::t_414a23fc325caf 3,5,7-8,13,21-22
+apps/api/src/routes/certificate.routes.ts
+  s_f3458a138a76e0::t_c1367782c92bdf 5
+apps/api/src/routes/index.ts
+  s_f3458a138a76e0::t_36901e0d30f082 11,29
+apps/api/src/routes/opinion.routes.ts
+  s_f3458a138a76e0::t_fc7270a60272a2 1-21
+apps/api/src/server.ts
+  s_f3458a138a76e0::t_07b52595705e51 2,9,13,19-22,44-46
+apps/api/src/services/account-merge.services.ts
+  s_f3458a138a76e0::t_8fd08edea94577 8,14,22,25
+apps/api/src/services/broadcast.services.ts
+  s_f3458a138a76e0::t_df574a2b71b446 6-9,48-54,57,88,97-98,110,117
+apps/api/src/services/certificate-delivery.services.ts
+  s_f3458a138a76e0::t_807488ab585f63 2-7,31-33,35-36,107,118,218
+apps/api/src/services/certificate-design.services.ts
+  s_f3458a138a76e0::t_b77e8222e81f23 3,40-41
+apps/api/src/services/certificate-recipients.services.ts
+  s_f3458a138a76e0::t_54aedcb7bfacd6 1-56
+apps/api/src/services/certificate.services.ts
+  s_f3458a138a76e0::t_99b1203c817549 10
+apps/api/src/services/opinion-alerts.services.ts
+  s_f3458a138a76e0::t_72a3bb7f4ce423 1-38
+apps/api/src/services/opinion.services.ts
+  s_f3458a138a76e0::t_eb7ff216cb0e0a 1-99
+apps/api/src/services/quiz-attempt.services.ts
+  s_f3458a138a76e0::t_c5ddf564d1e82b 22,503-528,534-537,549-550,552
+apps/api/src/services/rating.services.ts
+  s_f3458a138a76e0::t_a4480d8f677cce 1-38
+apps/api/src/services/result.services.ts
+  s_f3458a138a76e0::t_96b474651d46e7 2-3,6,32,36-37,56-72
+apps/api/src/services/results-announcement.services.ts
+  s_f3458a138a76e0::t_95ec994e63cc37 1-47
+apps/api/src/validators/bot.validators.ts
+  s_f3458a138a76e0::t_a0c865230b560f 1,5-6
+apps/api/src/validators/certificate.validators.ts
+  s_f3458a138a76e0::t_08cb0ca3771531 2,7-10
+apps/api/src/validators/opinion.validators.ts
+  s_f3458a138a76e0::t_f8a88f4a08c1bf 1-6
+apps/bot/src/bot.ts
+  s_f3458a138a76e0::t_25a8c1ccde9266 3,13-14,17,19,45,49
+apps/bot/src/handlers/feedback-group.ts
+  s_f3458a138a76e0::t_47a26672aa5f81 3,11,35-36
+apps/bot/src/handlers/feedback.ts
+  s_f3458a138a76e0::t_ddd0467ea78bb8 2,5,7,10-12,14,18,36-43,47-59,62,64-69,71-79
+apps/bot/src/handlers/opinion-remove.ts
+  s_f3458a138a76e0::t_389101a516a56b 1-32
+apps/bot/src/handlers/rating.ts
+  s_f3458a138a76e0::t_c7db85cfce5bde 1-67
+apps/bot/src/keyboards.ts
+  s_f3458a138a76e0::t_d69399ede3d7b1 1,45-51,54-61
+apps/bot/src/lib/api-client.ts
+  s_f3458a138a76e0::t_71c9786adf6e62 1,7-9,64-84,111-148
+apps/bot/src/lib/feedback-state.ts
+  s_f3458a138a76e0::t_51cf60a43fea56 7,10-29,32-53
+apps/bot/src/lib/group-queue.ts
+  s_f3458a138a76e0::t_f622551c01292b 1-27
+apps/bot/src/texts.ts
+  s_f3458a138a76e0::t_2c7f9f6a8c0757 1,83-104,107-109,118-121
+apps/web/src/app/router.tsx
+  s_f3458a138a76e0::t_264681812c579d 17,86-87
+apps/web/src/components/LeaderboardRow.tsx
+  s_f3458a138a76e0::t_e6136e15002aec 1,5-13,26-28,30,33-36
+apps/web/src/components/OpinionsLink.tsx
+  s_f3458a138a76e0::t_577c0a3669d023 1-14
+apps/web/src/components/layout/TabBar.tsx
+  s_f3458a138a76e0::t_dbcb8341bd9d23 2,31,54,65
+apps/web/src/components/quiz/OptionButton.tsx
+  s_f3458a138a76e0::t_a6675f0fa77c7f 1,12-15,23-24,31-32,35,44,46-52,62-68
+apps/web/src/components/quiz/QuestionCard.tsx
+  s_f3458a138a76e0::t_62a6f2189ed631 1,13-16,32-33,73-74,83-84
+apps/web/src/components/ui/Button.tsx
+  s_f3458a138a76e0::t_8c5e5613b9b9c9 5,20-21
+apps/web/src/features/admin/api/adminKeys.ts
+  s_f3458a138a76e0::t_14a6659cd53105 24-26
+apps/web/src/features/admin/api/useCertificateRecipients.ts
+  s_f3458a138a76e0::t_2f5c7393cc615d 1-35
+apps/web/src/features/admin/broadcast/BroadcastPage.tsx
+  s_f3458a138a76e0::t_aa272b7ab1566f 5,25,37-41,50,66-67,72-77,86,112,153-157,190-192
+apps/web/src/features/admin/broadcast/components/MessagePreview.tsx
+  s_f3458a138a76e0::t_e90307fdb791ba 1-7,18-20,41,43-51
+apps/web/src/features/admin/broadcast/suggestions.ts
+  s_f3458a138a76e0::t_fc9d8aa5cc5aa0 1,8-10,50-55
+apps/web/src/features/admin/certificates/AdminImage.tsx
+  s_f3458a138a76e0::t_913c695a92b5ad 1-22
+apps/web/src/features/admin/certificates/BuiltInDesigns.tsx
+  s_f3458a138a76e0::t_9ae4b40f6348c1 1-49
+apps/web/src/features/admin/certificates/CertificateViewer.tsx
+  s_f3458a138a76e0::t_b2302fa9e3d04e 1-108
+apps/web/src/features/admin/certificates/CertificatesPage.tsx
+  s_f3458a138a76e0::t_604ffcb325816e 1,4-6,8,11,13-14,17-18,21,30-41,43-49,51-60,63
+apps/web/src/features/admin/certificates/DesignsSection.tsx
+  s_f3458a138a76e0::t_20afd23f64f56c 1-46
+apps/web/src/features/admin/certificates/RecipientList.tsx
+  s_f3458a138a76e0::t_2635caa8a6afa7 1-3,6-7,9-13,15-24,27-55
+apps/web/src/features/home/HomePage.tsx
+  s_f3458a138a76e0::t_752f4e00431dbc 1-2,4,9,34-38,43,76-92,116,119-122,132,142,155-156
+apps/web/src/features/home/components/QuestAction.tsx
+  s_f3458a138a76e0::t_bf7ef547cb4a56 31,36,115
+apps/web/src/features/home/components/WinnersStage.tsx
+  s_f3458a138a76e0::t_71aca7ec13b1db 1-80
+apps/web/src/features/opinions/OpinionsPage.tsx
+  s_f3458a138a76e0::t_befd66bf22e2f7 1-151
+apps/web/src/features/opinions/api/useOpinions.ts
+  s_f3458a138a76e0::t_3083c391237524 1-58
+apps/web/src/features/opinions/components/EmojiPanel.tsx
+  s_f3458a138a76e0::t_59364a6b29df18 1-36
+apps/web/src/features/opinions/components/MessageBubble.tsx
+  s_f3458a138a76e0::t_f06ef5c2fa2ddb 1-66
+apps/web/src/features/opinions/components/MessageComposer.tsx
+  s_f3458a138a76e0::t_0b44fc3ab1cdc5 1-146
+apps/web/src/features/opinions/components/MessageList.tsx
+  s_f3458a138a76e0::t_ea9ee1b0606135 1-48
+apps/web/src/features/opinions/emojis.ts
+  s_f3458a138a76e0::t_21bff77a30b51c 1-6
+apps/web/src/features/opinions/hooks/useChatScroll.ts
+  s_f3458a138a76e0::t_83a2158ab16d21 1-90
+apps/web/src/features/opinions/hooks/useDraft.ts
+  s_f3458a138a76e0::t_0c8f41b581e57a 1-53
+apps/web/src/features/opinions/hooks/useKeyboardInset.ts
+  s_f3458a138a76e0::t_cbccc7cca01551 1-24
+apps/web/src/features/profile/ProfilePage.tsx
+  s_f3458a138a76e0::t_0ba09609e00f14 14,144-148,156
+apps/web/src/features/profile/api/useCertificate.ts
+  s_f3458a138a76e0::t_3110017b3c03cc 12,30
+apps/web/src/features/profile/components/CertificateTeaser.tsx
+  s_f3458a138a76e0::t_c0b823a5032e63 5-13,21
+apps/web/src/features/quiz/QuizReviewPage.tsx
+  s_f3458a138a76e0::t_47b6244707de45 1-2,9,13-15,19,23-32,34,37-39,64-73,75,77,80-81,88,90,92,95-103,112-119,123-128
+apps/web/src/features/quiz/components/CompletionScreen.tsx
+  s_f3458a138a76e0::t_d5d629a5a88bf3 7,99-100
+apps/web/src/features/results/ResultsPage.tsx
+  s_f3458a138a76e0::t_6d4f1296cc4658 1-2,10,13,15-16,22,31-32,49-53,67-79,81,83-94,96
+apps/web/src/features/results/components/ReviewAnswersLink.tsx
+  s_f3458a138a76e0::t_afb90a17ed0422 1,15-17
+apps/web/src/features/results/components/YourResult.tsx
+  s_f3458a138a76e0::t_d400b34e8cce65 1-40
+apps/web/src/i18n/en/admin.ts
+  s_f3458a138a76e0::t_40bc14dc5901a6 146-147,183,199-211,219
+apps/web/src/i18n/en/home.ts
+  s_f3458a138a76e0::t_22e21ee73e93f9 21-22
+apps/web/src/i18n/en/index.ts
+  s_f3458a138a76e0::t_93d682eeb6a264 16,38
+apps/web/src/i18n/en/nav.ts
+  s_f3458a138a76e0::t_84e19b1835e6f9 4
+apps/web/src/i18n/en/opinions.ts
+  s_f3458a138a76e0::t_9f021865b60182 1-26
+apps/web/src/i18n/en/profile.ts
+  s_f3458a138a76e0::t_389a60cca810a1 6,8
+apps/web/src/i18n/en/quiz.ts
+  s_f3458a138a76e0::t_4638adfe392a58 30-34
+apps/web/src/i18n/en/results.ts
+  s_f3458a138a76e0::t_691a2b1b16342e 16-19
+apps/web/src/i18n/ru/admin.ts
+  s_f3458a138a76e0::t_fdbda10bb6b156 143-144,180,196-208,216
+apps/web/src/i18n/ru/home.ts
+  s_f3458a138a76e0::t_b030e3bfe6fa2b 22-23
+apps/web/src/i18n/ru/index.ts
+  s_f3458a138a76e0::t_582b10df6568bc 17,39
+apps/web/src/i18n/ru/nav.ts
+  s_f3458a138a76e0::t_fc4d1cfedccf3a 6
+apps/web/src/i18n/ru/opinions.ts
+  s_f3458a138a76e0::t_82e36041982ab7 1-26
+apps/web/src/i18n/ru/profile.ts
+  s_f3458a138a76e0::t_92dd2d434a236b 6,8
+apps/web/src/i18n/ru/quiz.ts
+  s_f3458a138a76e0::t_11d612b117ff50 31-35
+apps/web/src/i18n/ru/results.ts
+  s_f3458a138a76e0::t_52c1b0f0d20f70 18-21
+apps/web/src/i18n/uz/admin.ts
+  s_f3458a138a76e0::t_b9064dcd0a980d 144-145,181,197-209,217
+apps/web/src/i18n/uz/home.ts
+  s_f3458a138a76e0::t_08868c533c169c 21-22
+apps/web/src/i18n/uz/index.ts
+  s_f3458a138a76e0::t_3da0189e6a4b77 17,39
+apps/web/src/i18n/uz/nav.ts
+  s_f3458a138a76e0::t_7b2589b0198c2b 6
+apps/web/src/i18n/uz/opinions.ts
+  s_f3458a138a76e0::t_2bccc3e7e274b3 1-26
+apps/web/src/i18n/uz/profile.ts
+  s_f3458a138a76e0::t_9db6eff9d51a0c 6,8
+apps/web/src/i18n/uz/quiz.ts
+  s_f3458a138a76e0::t_f74f5a7afae2a3 31-35
+apps/web/src/i18n/uz/results.ts
+  s_f3458a138a76e0::t_10ca2228da2629 16-19
+apps/web/src/lib/api/client.ts
+  s_f3458a138a76e0::t_f5235725a9e631 164-168,180-194,196,225
+apps/web/src/lib/api/mock/opinions.ts
+  s_f3458a138a76e0::t_b0743c2f0db228 1-50
+apps/web/src/lib/api/mock/people.ts
+  s_f3458a138a76e0::t_92b30b06366715 1,170-173,177
+apps/web/src/lib/api/mock/quiz-participant.ts
+  s_f3458a138a76e0::t_69bf713b1b27a8 276-277,279
+apps/web/src/lib/api/mock/routes.ts
+  s_f3458a138a76e0::t_056ce7c04c954a 3,14-15,39,285-307,370-381,761-765,773
+apps/web/src/lib/api/mock/transport.ts
+  s_f3458a138a76e0::t_d95afcdf9269d6 1-2,30-33
+apps/web/src/lib/api/results.ts
+  s_f3458a138a76e0::t_db75295508f16a 3-5,17,20
+apps/web/src/lib/format.ts
+  s_f3458a138a76e0::t_2aa98ab18d9d2f 62-66,108,112-114
+apps/web/src/lib/queryClient.ts
+  s_f3458a138a76e0::t_e2abc656dafce6 52
+apps/web/src/styles/chat.css
+  s_f3458a138a76e0::t_83f6c2a80b932b 1-321
+apps/web/src/styles/index.css
+  s_f3458a138a76e0::t_030417dff950ef 8-9
+apps/web/src/styles/results.css
+  s_f3458a138a76e0::t_96319493d814bc 16,26-32,34-41,43-74,88,90-91,101-112
+apps/web/src/styles/theme.css
+  s_f3458a138a76e0::t_a626b690d24ea2 36-39
+apps/web/src/styles/winners.css
+  s_f3458a138a76e0::t_aff63d41e76b47 1-274
+packages/shared/src/schemas/bot.ts
+  s_f3458a138a76e0::t_7912ed654a96bc 2,21-41
+packages/shared/src/schemas/index.ts
+  s_f3458a138a76e0::t_1317dada13c6f4 14
+packages/shared/src/schemas/notification.ts
+  s_f3458a138a76e0::t_d98bb3597c1b91 35,40,48-60
+packages/shared/src/schemas/opinion.ts
+  s_f3458a138a76e0::t_7c2d741fa65d00 1-41
+packages/shared/src/schemas/quiz.ts
+  s_f3458a138a76e0::t_ac553ca67b294a 364-366,369-370
+packages/shared/src/schemas/result.ts
+  s_f3458a138a76e0::t_1853d78b3b012b 2,16-23,25-26,109,113-129
+pnpm-lock.yaml
+  s_f3458a138a76e0::t_b3c05a46f026a6 29-31,50-52,93-95,448-450,965-967,1180-1182,1303-1305,1394-1396,1405-1407,1990-1992,2161-2163,2167-2170,2407-2408,2773-2776,2925-2926,3017-3018,3140-3141,3158-3166,3678-3679,3921-3924,3930-3933
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "0d07e23f24310861c999d5dd083d8b77c44cf9a2",
+  "prompts": {},
+  "sessions": {
+    "s_f3458a138a76e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7ba1a64f-8a26-4e88-8a5b-4c3764a72ffe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
