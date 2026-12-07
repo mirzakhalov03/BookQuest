@@ -1,0 +1,173 @@
+apps/api/src/controllers/opinion.controllers.ts
+  s_24488f0865785e::t_c6d2964474d84e 1-27
+apps/api/src/middlewares/rate-limit.middleware.ts
+  s_24488f0865785e::t_54e92611b4b07f 110-117
+apps/api/src/models/broadcast.model.ts
+  s_24488f0865785e::t_ae0904b3bd0151 20-21
+apps/api/src/models/opinion.model.ts
+  s_24488f0865785e::t_a6b2dc45216a24 1-14
+apps/api/src/models/quest.model.ts
+  s_24488f0865785e::t_4097b231ad128a 89-90
+apps/api/src/routes/bot.routes.ts
+  s_24488f0865785e::t_0667f123581020 3,7,19
+apps/api/src/routes/index.ts
+  s_24488f0865785e::t_58e804df76f876 11,29
+apps/api/src/routes/opinion.routes.ts
+  s_24488f0865785e::t_546324c1950810 1-21
+apps/api/src/server.ts
+  s_24488f0865785e::t_2eae4d819f3cb5 2,9,13,19-22,44-46
+apps/api/src/services/account-merge.services.ts
+  s_24488f0865785e::t_7c4cad2bdef4ee 8,20
+apps/api/src/services/broadcast.services.ts
+  s_24488f0865785e::t_5f749062cde730 84,105
+apps/api/src/services/opinion-alerts.services.ts
+  s_24488f0865785e::t_0d4f8d6c90e239 1-38
+apps/api/src/services/opinion.services.ts
+  s_24488f0865785e::t_c56940dc547ec3 1-84
+apps/api/src/services/quiz-attempt.services.ts
+  s_24488f0865785e::t_960be520aed79e 21,490-515,521-524,536-537,539
+apps/api/src/services/result.services.ts
+  s_24488f0865785e::t_9aa2b383e86a8a 2-3,6,32,36-37,56-72
+apps/api/src/services/results-announcement.services.ts
+  s_24488f0865785e::t_74e262a3c53484 1-47
+apps/api/src/validators/opinion.validators.ts
+  s_24488f0865785e::t_81729fc35d3998 1-6
+apps/bot/src/handlers/feedback-group.ts
+  s_24488f0865785e::t_b31fe6531791f9 3,11,35-36
+apps/bot/src/handlers/opinion-remove.ts
+  s_24488f0865785e::t_ba204f273fce5e 1-32
+apps/bot/src/lib/api-client.ts
+  s_24488f0865785e::t_53586cf1722921 7,88-104
+apps/bot/src/texts.ts
+  s_24488f0865785e::t_d8472ffa846db0 93-96
+apps/web/src/app/router.tsx
+  s_24488f0865785e::t_3c0df98c7a4dad 15,69-70
+apps/web/src/components/LeaderboardRow.tsx
+  s_24488f0865785e::t_6fb83dae7605c3 1,5-13,26-28,30,33-36
+apps/web/src/components/OpinionsLink.tsx
+  s_24488f0865785e::t_aeb9dd9c191c0f 1-14
+apps/web/src/components/layout/TabBar.tsx
+  s_24488f0865785e::t_97c809f1a8d2dd 2,31,54,65
+apps/web/src/components/quiz/OptionButton.tsx
+  s_24488f0865785e::t_e41aa5f8331c20 1,12-15,23-24,31-32,35,44,46-52,62-68
+apps/web/src/components/quiz/QuestionCard.tsx
+  s_24488f0865785e::t_c3c53f79811164 1,13-16,32-33,73-74,83-84
+apps/web/src/components/ui/Button.tsx
+  s_24488f0865785e::t_c3f3f9319daa14 5,20-21
+apps/web/src/features/home/HomePage.tsx
+  s_24488f0865785e::t_2b3c5177093714 1-2,4,9,34-38,43,76-92,116,119-122,132,142,155-156
+apps/web/src/features/home/components/QuestAction.tsx
+  s_24488f0865785e::t_6485034a5777f5 31,36,115
+apps/web/src/features/home/components/WinnersStage.tsx
+  s_24488f0865785e::t_1e681fc9a7cf39 1-80
+apps/web/src/features/opinions/OpinionsPage.tsx
+  s_24488f0865785e::t_811ba38abd4860 1-151
+apps/web/src/features/opinions/api/useOpinions.ts
+  s_24488f0865785e::t_4657ec4b72bbb1 1-58
+apps/web/src/features/opinions/components/EmojiPanel.tsx
+  s_24488f0865785e::t_2d652c1561efa0 1-36
+apps/web/src/features/opinions/components/MessageBubble.tsx
+  s_24488f0865785e::t_23e12fc6e19e01 1-66
+apps/web/src/features/opinions/components/MessageComposer.tsx
+  s_24488f0865785e::t_767775e8bf947a 1-146
+apps/web/src/features/opinions/components/MessageList.tsx
+  s_24488f0865785e::t_68605dc1b947e3 1-46
+apps/web/src/features/opinions/emojis.ts
+  s_24488f0865785e::t_96fce22e24935e 1-7
+apps/web/src/features/opinions/hooks/useChatScroll.ts
+  s_24488f0865785e::t_3ca6e6b1e9e990 1-90
+apps/web/src/features/opinions/hooks/useDraft.ts
+  s_24488f0865785e::t_ea26703bfe8e32 1-53
+apps/web/src/features/opinions/hooks/useKeyboardInset.ts
+  s_24488f0865785e::t_e76b9116106c32 1-24
+apps/web/src/features/quiz/QuizReviewPage.tsx
+  s_24488f0865785e::t_0cfa9bec0662e1 1-2,9,13-15,18,22-31,33,35,60-69,71,73,76,85,87,89,92-100,109-116,120-125
+apps/web/src/features/results/ResultsPage.tsx
+  s_24488f0865785e::t_43467d60e9bde5 1-2,10,13,15-16,22,31-32,49-53,67-79,81,83-94,96
+apps/web/src/features/results/components/ReviewAnswersLink.tsx
+  s_24488f0865785e::t_331d97ff1e51aa 1,15-17
+apps/web/src/features/results/components/YourResult.tsx
+  s_24488f0865785e::t_4901ec8ab587f9 1,3-5,7-11,14-16,18-38
+apps/web/src/i18n/en/home.ts
+  s_24488f0865785e::t_4835ff916e557e 21-22
+apps/web/src/i18n/en/index.ts
+  s_24488f0865785e::t_f5cfa63f1ce66c 16,38
+apps/web/src/i18n/en/nav.ts
+  s_24488f0865785e::t_d99ebcb5a6c38a 4
+apps/web/src/i18n/en/opinions.ts
+  s_24488f0865785e::t_71fa190e1b19a2 1-25
+apps/web/src/i18n/en/quiz.ts
+  s_24488f0865785e::t_167b9e9a482a64 30-34
+apps/web/src/i18n/en/results.ts
+  s_24488f0865785e::t_d89863a0f3d01d 16-19
+apps/web/src/i18n/ru/home.ts
+  s_24488f0865785e::t_9564ea18c7025d 22-23
+apps/web/src/i18n/ru/index.ts
+  s_24488f0865785e::t_98a100006326c4 17,39
+apps/web/src/i18n/ru/nav.ts
+  s_24488f0865785e::t_9024cd93d1c69c 6
+apps/web/src/i18n/ru/opinions.ts
+  s_24488f0865785e::t_be8e388af0964b 1-25
+apps/web/src/i18n/ru/quiz.ts
+  s_24488f0865785e::t_6988c6be6262a3 31-35
+apps/web/src/i18n/ru/results.ts
+  s_24488f0865785e::t_e694dffeee1d8c 18-21
+apps/web/src/i18n/uz/home.ts
+  s_24488f0865785e::t_b705a23ed90b7b 21-22
+apps/web/src/i18n/uz/index.ts
+  s_24488f0865785e::t_8035fb0bcc3ae3 17,39
+apps/web/src/i18n/uz/nav.ts
+  s_24488f0865785e::t_0df40cebd05d8d 6
+apps/web/src/i18n/uz/opinions.ts
+  s_24488f0865785e::t_6d18aa8ed542d4 1-25
+apps/web/src/i18n/uz/quiz.ts
+  s_24488f0865785e::t_9e1dc2ad087843 31-35
+apps/web/src/i18n/uz/results.ts
+  s_24488f0865785e::t_858815eeb56e8d 16-19
+apps/web/src/lib/api/mock/opinions.ts
+  s_24488f0865785e::t_18dd3e81ff2b61 1-47
+apps/web/src/lib/api/mock/people.ts
+  s_24488f0865785e::t_67cf03d6596634 1,170-173,177
+apps/web/src/lib/api/mock/quiz-participant.ts
+  s_24488f0865785e::t_c5b574457736b1 276-277,279
+apps/web/src/lib/api/mock/routes.ts
+  s_24488f0865785e::t_d8763f9cf5c4ea 13-14,38,284-306,750-754
+apps/web/src/lib/api/results.ts
+  s_24488f0865785e::t_653b4a68fbd81f 3-5,17,20
+apps/web/src/lib/format.ts
+  s_24488f0865785e::t_ca296afccf1af7 62-66,108,112-114
+apps/web/src/styles/chat.css
+  s_24488f0865785e::t_ed265068ddd8da 1-321
+apps/web/src/styles/index.css
+  s_24488f0865785e::t_62bb355e519306 8-9
+apps/web/src/styles/results.css
+  s_24488f0865785e::t_f85d3393dec701 16,26-32,34-41,43-74,88,90-91,101-112
+apps/web/src/styles/theme.css
+  s_24488f0865785e::t_78e83d4f7982bc 36-39
+apps/web/src/styles/winners.css
+  s_24488f0865785e::t_cf0e5f35ad6c6b 1-274
+packages/shared/src/schemas/index.ts
+  s_24488f0865785e::t_3a947b2e73f6b5 14
+packages/shared/src/schemas/opinion.ts
+  s_24488f0865785e::t_6e592b35867ac2 1-40
+packages/shared/src/schemas/quiz.ts
+  s_24488f0865785e::t_2f8516904f5ab7 364-366,369-370
+packages/shared/src/schemas/result.ts
+  s_24488f0865785e::t_64c8e7b959696d 2,16-23,25-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "3f8f0912a39c19ea0a144c8085252d903ce2ce0d",
+  "prompts": {},
+  "sessions": {
+    "s_24488f0865785e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9199348f-7810-4b79-ad5c-c5be6967ea67",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Javohir Mirzakhalov <68010314+mirzakhalov03@users.noreply.github.com>"
+    }
+  }
+}
