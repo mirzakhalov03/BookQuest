@@ -1,6 +1,5 @@
 import type { Request, Response } from 'express';
 import * as certificateService from '../services/certificate.services.js';
-import type { CertificateSampleKey } from '../certificates/samples.js';
 import { ok } from '../utils/respond.js';
 
 function sendPng(req: Request, res: Response, png: Buffer, etag: string): void {
@@ -26,11 +25,5 @@ export async function getImage(req: Request, res: Response): Promise<void> {
   const { png, etag, data } = await certificateService.getCertificateImage(String(req.params.code));
   const disposition = req.query.download === '1' ? 'attachment' : 'inline';
   res.setHeader('Content-Disposition', `${disposition}; filename="${certificateService.certificateFileName(data)}"`);
-  sendPng(req, res, png, etag);
-}
-
-/** GET /api/v1/certificates/preview/:sample.png — fixed sample data, stamped SAMPLE. */
-export async function getPreview(req: Request, res: Response): Promise<void> {
-  const { png, etag } = await certificateService.getSampleImage(req.params.sample as CertificateSampleKey);
   sendPng(req, res, png, etag);
 }

@@ -1,26 +1,25 @@
+import type { AdminQuest } from '@bookquest/shared';
 import { AdminScreen } from '@/layouts/AdminLayout';
 import { EmptyState } from '@/components/feedback/EmptyState';
+import { formatCount, formatLongDate } from '@/lib/format';
+import { errorMessage } from '@/lib/api/errorMessage';
+import { useT } from '@/i18n';
 import { useAdminCurrentQuest } from '../api/useAdminCurrentQuest';
-import { useCertificateDelivery } from '../api/useCertificateDelivery';
+import { useCertificateRecipients } from '../api/useCertificateRecipients';
 import { AdminQuery } from '../components/AdminQuery';
 import { AdminPageHeader } from '../components/AdminPageHeader';
-import { CERTIFICATE_TIERS } from '@bookquest/shared';
+import { RefreshButton } from '../components/RefreshButton';
 import { CertificateDelivery } from './CertificateDelivery';
-import { DesignCard } from './DesignCard';
-import { PREVIEW_SAMPLES, certificatePreviewUrl } from './previewUrl';
-import { useT } from '@/i18n';
-import { errorMessage } from '@/lib/api/errorMessage';
+import { DesignsSection } from './DesignsSection';
+import { RecipientList } from './RecipientList';
 
 /**
- * `/admin/certificates` — the four tier designs as readers will get them, then
- * sending. Previews come from the server's real template, so this page can't
- * drift from what's actually delivered.
+ * `/admin/certificates` — the designs, who gets which, then sending. Every
+ * image is the server's own render, so this page can't drift from what's delivered.
  */
 export function CertificatesPage() {
-  const { admin, common } = useT();
-  const t = admin.certificates;
+  const t = useT().admin.certificates;
   const quest = useAdminCurrentQuest();
-  const delivery = useCertificateDelivery();
 
   return (
     <AdminQuery
@@ -28,40 +27,40 @@ export function CertificatesPage() {
       loadingLabel={t.loading}
       notFound={(error) => <EmptyState title={errorMessage(error)} body={t.noQuest} className="flex-1" />}
     >
-      {(data) => (
+      {(data) => <Certificates quest={data} />}
+    </AdminQuery>
+  );
+}
+
+function Certificates({ quest }: { quest: AdminQuest }) {
+  const t = useT().admin.certificates;
+  const query = useCertificateRecipients();
+
+  return (
+    <AdminQuery query={query} loadingLabel={t.loading}>
+      {({ recipients, builtInArt, isPublished }) => (
         <AdminScreen className="max-w-4xl">
-          <AdminPageHeader title={t.title} />
+          <AdminPageHeader
+            title={t.title}
+            actions={<RefreshButton onRefresh={() => void query.refetch()} refreshing={query.isFetching} />}
+          />
+
+          <DesignsSection quest={quest} builtInArt={builtInArt} />
+
           <section className="flex flex-col gap-3">
-            <h2 className="type-label m-0">{t.designs}</h2>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {CERTIFICATE_TIERS.map((tier) => (
-                <DesignCard key={tier} quest={data} tier={tier} />
-              ))}
-            </div>
+            <h2 className="type-label m-0">{t.recipients}</h2>
+            {!isPublished && <p className="m-0 text-sm text-amber">{t.provisional(formatLongDate(quest.resultsAt))}</p>}
+            {recipients.length === 0 ? (
+              <p className="m-0 text-paper-dim">{t.noRecipients}</p>
+            ) : (
+              <>
+                <p className="m-0 text-sm text-taupe">{t.recipientsNote(formatCount(recipients.length))}</p>
+                <RecipientList recipients={recipients} />
+              </>
+            )}
           </section>
 
-          <h2 className="type-label m-0">{t.previews}</h2>
-          {delivery.data?.placeholderArt && <p className="m-0 text-sm text-amber">{t.placeholderNote}</p>}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {PREVIEW_SAMPLES.map((sample) => {
-              const caption = sample.placing ? `${t.tiers.winner} · ${common.place(sample.placing)}` : t.tiers.participant;
-              return (
-                <figure key={sample.key} className="m-0 flex flex-col gap-1.5">
-                  <img
-                    src={certificatePreviewUrl(sample, `${data.certificateDesigns.winner ?? ''}${data.certificateDesigns.participant ?? ''}`.slice(-24))}
-                    width={1123}
-                    height={794}
-                    loading="lazy"
-                    alt={t.sampleAlt(caption)}
-                    className="certificate-image"
-                  />
-                  <figcaption className="text-sm text-taupe">{caption}</figcaption>
-                </figure>
-              );
-            })}
-          </div>
-
-          <CertificateDelivery resultsAt={data.resultsAt} />
+          <CertificateDelivery resultsAt={quest.resultsAt} />
         </AdminScreen>
       )}
     </AdminQuery>

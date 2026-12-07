@@ -161,10 +161,11 @@ async function send(
   }
 }
 
-export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  // One deadline for the whole request, body read included.
-  const timeoutSignal =
-    options.timeoutMs === undefined ? null : timeoutAfter(options.timeoutMs);
+async function sendWithSession(
+  path: string,
+  options: RequestOptions,
+  timeoutSignal: AbortSignal | null
+): Promise<Response> {
   let response = await send(path, options, readToken(), timeoutSignal);
 
   // A 401 means the stored token is dead, whatever it looked like. Drop it and
@@ -176,7 +177,23 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     const token = reauthenticate === null ? null : await reauthenticate();
     if (token !== null) response = await send(path, options, token, timeoutSignal);
   }
+  return response;
+}
 
+export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  // One deadline for the whole request, body read included.
+  const timeoutSignal =
+    options.timeoutMs === undefined ? null : timeoutAfter(options.timeoutMs);
+  return unwrap<T>(await sendWithSession(path, options, timeoutSignal), timeoutSignal);
+}
+
+/** A file behind the session: an `<img src>` can't send the token. Errors still arrive in the JSON envelope. */
+async function requestBlob(path: string, options: RequestOptions = {}): Promise<Blob> {
+  const response = await sendWithSession(path, options, null);
+  return response.ok ? response.blob() : unwrap<never>(response, null);
+}
+
+async function unwrap<T>(response: Response, timeoutSignal: AbortSignal | null): Promise<T> {
   const payload = (await response.json().catch(() => null)) as ApiResponse<T> | null;
 
   if (!payload) {
@@ -205,6 +222,7 @@ type CallOptions = Pick<RequestOptions, 'timeoutMs' | 'signal'>;
 export const api = {
   get: <T>(path: string, options?: CallOptions & Pick<RequestOptions, 'cache'>) =>
     request<T>(path, options),
+  blob: (path: string, options?: Pick<RequestOptions, 'signal'>) => requestBlob(path, options),
   post: <T>(path: string, body: unknown, options?: CallOptions) =>
     request<T>(path, { ...options, method: 'POST', body }),
   // The admin quest editor is the first caller: `strictObject().partial()` on

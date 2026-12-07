@@ -9,7 +9,7 @@ const certificateKeys = {
   mine: () => [...certificateKeys.all, 'me'] as const
 };
 
-// It only changes once results are published, so a revisit never needs to wait on it.
+// An issued certificate barely changes; "none yet" is asked again every visit, or it would outlive the reveal.
 const STALE_MS = 5 * 60_000;
 
 /**
@@ -27,6 +27,6 @@ export function useCertificate() {
         throw error;
       }
     },
-    staleTime: STALE_MS
+    staleTime: (query) => (query.state.data ? STALE_MS : 0)
   });
 }

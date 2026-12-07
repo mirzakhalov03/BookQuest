@@ -4,12 +4,28 @@
  * reply prompt is detected and explained).
  */
 
-/** Participants currently in the feedback chat. */
-const sessions = new Set<number>();
+/** Participants currently in the feedback chat → the stars they just gave, if that's how they got here. */
+const sessions = new Map<number, number | null>();
 
-export const openFeedbackSession = (userId: number) => void sessions.add(userId);
-export const closeFeedbackSession = (userId: number) => void sessions.delete(userId);
+// An organizer's answer reopens the chat without stars; the ones already known stay.
+export const openFeedbackSession = (userId: number, rating?: number): void =>
+  void sessions.set(userId, rating ?? sessions.get(userId) ?? null);
+export const sessionRating = (userId: number) => sessions.get(userId) ?? null;
+export const closeFeedbackSession = (userId: number) => {
+  sessions.delete(userId);
+  owedThanks.delete(userId);
+};
 export const inFeedbackSession = (userId: number) => sessions.has(userId);
+
+/** People asked why they gave their stars, and not yet thanked for answering. */
+const owedThanks = new Set<number>();
+
+export function askForOpinion(userId: number, rating: number): void {
+  openFeedbackSession(userId, rating);
+  owedThanks.add(userId);
+}
+/** True once per rating, so a thought split over several messages gets one thank-you. */
+export const takeOwedThanks = (userId: number) => owedThanks.delete(userId);
 
 /** Reply-prompt message id in the group → the participant it answers. */
 const prompts = new Map<number, number>();

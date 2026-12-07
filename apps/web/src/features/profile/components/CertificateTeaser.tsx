@@ -2,7 +2,7 @@ import { Lock } from 'lucide-react';
 import { formatLongDate } from '@/lib/format';
 import { useT } from '@/i18n';
 
-/** No certificate yet: one compact row, before results (with the date) or after a missed edition. */
+/** No certificate yet: one compact row, before results (with the date) or after a missed quiz. */
 export function CertificateTeaser({ resultsAt, missed = false }: { resultsAt: string | null; missed?: boolean }) {
   const t = useT().profile;
   return (

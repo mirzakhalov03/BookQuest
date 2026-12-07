@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import { useLocation } from 'react-router';
 import {
   BROADCAST_MAX_LENGTH,
+  isTelegramOnly,
   normalizeFormatted,
   type BroadcastAudience,
   type BroadcastButton,
@@ -21,7 +22,7 @@ import { MessagePreview } from './components/MessagePreview';
 import { ButtonPicker } from './components/ButtonPicker';
 import { AudiencePicker } from './components/AudiencePicker';
 import { PhotoPicker } from './components/PhotoPicker';
-import { broadcastSuggestions } from './suggestions';
+import { broadcastSuggestions, type Suggestion } from './suggestions';
 import { useT } from '@/i18n';
 import { errorMessage } from '@/lib/api/errorMessage';
 
@@ -33,6 +34,11 @@ export interface BroadcastLocationState {
 // Tiptap is most of this screen's weight; split off so the rest of admin doesn't download it.
 const MessageEditor = lazy(() => import('./components/MessageEditor').then((m) => ({ default: m.MessageEditor })));
 
+// Most broadcasts point people into the app, so that button starts on.
+const DEFAULT_BUTTONS: BroadcastButton[] = ['openApp'];
+/** Stars belong to one message; the next one goes back to the usual button. */
+const withoutRating = (buttons: BroadcastButton[]) => (buttons.includes('rating') ? DEFAULT_BUTTONS : buttons);
+
 const plain = (text: string): FormattedText => ({ text, entities: [] });
 
 export function BroadcastPage() {
@@ -41,8 +47,7 @@ export function BroadcastPage() {
   const [photoUrl, setPhotoUrl] = useState('');
   const [captionAbove, setCaptionAbove] = useState(false);
   const [uploading, setUploading] = useState(false);
-  // Most broadcasts point people into the app, so that button starts on.
-  const [buttons, setButtons] = useState<BroadcastButton[]>(['openApp']);
+  const [buttons, setButtons] = useState(DEFAULT_BUTTONS);
   const [audience, setAudience] = useState<BroadcastAudience>('everyone');
   const [confirming, setConfirming] = useState(false);
   const broadcasts = useBroadcasts();
@@ -58,10 +63,17 @@ export function BroadcastPage() {
   const suggestions = quest.data ? broadcastSuggestions(quest.data, new Date()) : [];
   const reach = broadcasts.data?.reach[audience];
   // Only a known zero blocks sending; while the counts load, the button stays usable.
-  const emptyAudience = reach?.people === 0;
+  const telegramOnly = isTelegramOnly(buttons);
+  const emptyAudience = (telegramOnly ? reach?.telegram : reach?.people) === 0;
   const nearLimit = message.text.length >= BROADCAST_MAX_LENGTH * 0.9;
   const overLimit = message.text.length > BROADCAST_MAX_LENGTH;
   const preview = { message: post, photoUrl: photoUrl || null, captionAbove, buttons };
+
+  function applySuggestion(suggestion: Suggestion) {
+    setMessage(plain(suggestion.message));
+    setButtons(suggestion.buttons ?? withoutRating);
+    if (suggestion.audience) setAudience(suggestion.audience);
+  }
 
   function confirmSend() {
     send.mutate(
@@ -71,6 +83,7 @@ export function BroadcastPage() {
           setMessage(plain(''));
           setPhotoUrl('');
           setCaptionAbove(false);
+          setButtons(withoutRating);
           showToast(b.sentToast);
         },
         onSettled: () => setConfirming(false)
@@ -96,7 +109,7 @@ export function BroadcastPage() {
               <button
                 key={suggestion.label}
                 type="button"
-                onClick={() => setMessage(plain(suggestion.message))}
+                onClick={() => applySuggestion(suggestion)}
                 className="min-h-9 rounded-chip border border-[color:var(--rule)] px-3 text-sm text-paper-dim transition-colors hover:border-[color:var(--color-ember)] hover:text-paper"
               >
                 {suggestion.label}
@@ -137,7 +150,11 @@ export function BroadcastPage() {
 
         {reach && (
           <p className="m-0 text-sm text-taupe">
-            {emptyAudience ? b.emptyAudience : b.reach(formatCount(reach.people), formatCount(reach.telegram))}
+            {emptyAudience
+              ? b.emptyAudience
+              : telegramOnly
+                ? b.reachTelegram(formatCount(reach.telegram))
+                : b.reach(formatCount(reach.people), formatCount(reach.telegram))}
           </p>
         )}
 
@@ -170,7 +187,9 @@ export function BroadcastPage() {
         <MessagePreview {...preview} />
         {reach && (
           <p className="m-0 text-sm text-taupe">
-            {b.confirmBody(formatCount(reach.people), formatCount(reach.telegram))}
+            {telegramOnly
+              ? b.confirmTelegram(formatCount(reach.telegram))
+              : b.confirmBody(formatCount(reach.people), formatCount(reach.telegram))}
           </p>
         )}
       </Sheet>

@@ -106,9 +106,24 @@ export const certificateDeliverySchema = z.object({
   /** Of `pending`, how many can be DMed — for the confirm sheet. */
   pendingReachable: z.number().int().nonnegative(),
   startedAt: z.string().nullable(),
-  completedAt: z.string().nullable(),
-  /** The certificate design is still the placeholder, not the final artwork. */
-  placeholderArt: z.boolean()
+  completedAt: z.string().nullable()
 });
 
 export type CertificateDelivery = z.infer<typeof certificateDeliverySchema>;
+
+/** One finisher and the certificate their rank gives them. */
+export const certificateRecipientSchema = resultEntrySchema.extend({
+  participantId: z.string(),
+  placing: certificateDataSchema.shape.placing,
+  tier: z.enum(CERTIFICATE_TIERS)
+});
+export type CertificateRecipient = z.infer<typeof certificateRecipientSchema>;
+
+export const certificateRecipientsSchema = z.object({
+  recipients: z.array(certificateRecipientSchema),
+  /** This year's finished artwork ships with the API, so there is nothing to upload. */
+  builtInArt: z.boolean(),
+  /** Ranks can still move until results are published. */
+  isPublished: z.boolean()
+});
+export type CertificateRecipients = z.infer<typeof certificateRecipientsSchema>;

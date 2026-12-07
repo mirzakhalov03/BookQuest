@@ -1,5 +1,6 @@
 import {
   COVER_MESSAGES,
+  certificateTier,
   normalizeCertificateCode,
   PARTICIPANT_NUMBER_MAX,
   createBroadcastSchema,
@@ -366,8 +367,18 @@ function certificateDelivery(context: Context): Result {
     pending: sent ? 0 : total,
     pendingReachable: sent ? 0 : reachable,
     startedAt: at,
-    completedAt: at,
-    placeholderArt: true
+    completedAt: at
+  });
+}
+
+function certificateRecipients(context: Context): Result {
+  requireAdmin(context);
+  const quest = requireCurrentQuest();
+  const { leaderboard } = buildResults(quizTakers(getState()), quest);
+  return ok({
+    recipients: leaderboard.map((entry) => ({ ...entry, participantId: String(entry.number), ...certificateTier(entry.rank) })),
+    builtInArt: true,
+    isPublished: areResultsPublished(quest)
   });
 }
 
@@ -759,6 +770,7 @@ const routes: Route[] = [
 
   { method: 'GET', path: '/certificates/:code', handle: certificateByCode },
   { method: 'GET', path: '/admin/certificates/delivery', handle: certificateDelivery },
+  { method: 'GET', path: '/admin/certificates/recipients', handle: certificateRecipients },
   { method: 'POST', path: '/admin/certificates/send', handle: sendCertificates },
 
   { method: 'GET', path: '/admin/participants', handle: adminParticipants },

@@ -1,10 +1,11 @@
-import type { BotUserUpsertPayload, InteractionInput } from '@bookquest/shared';
+import type { ApiResponse, BotRatingPayload, BotRatingResult, BotUserUpsertPayload, InteractionInput } from '@bookquest/shared';
 import { env } from '../config/env.js';
 import { logger } from '../config/logger.js';
 
 const UPSERT_TIMEOUT_MS = 5000;
 const INTERACTIONS_TIMEOUT_MS = 5000;
 const REMOVE_TIMEOUT_MS = 5000;
+const RATING_TIMEOUT_MS = 8000;
 
 /**
  * The bot's only write path (spec, Approach A) — everything goes through
@@ -57,6 +58,27 @@ export function toBotUserUpsertPayload(from: {
     photoUrl: null,
     languageCode: from.language_code ?? null
   };
+}
+
+/** Null when it wasn't saved, so the person can be asked to tap again. */
+export async function submitRating(rating: BotRatingPayload): Promise<BotRatingResult | null> {
+  try {
+    const response = await fetch(`${env.API_BASE_URL}/bot/ratings`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Bot-Service-Token': env.BOT_SERVICE_TOKEN
+      },
+      body: JSON.stringify(rating),
+      signal: AbortSignal.timeout(RATING_TIMEOUT_MS)
+    });
+    const payload = (await response.json()) as ApiResponse<BotRatingResult>;
+    if (payload.ok) return payload.data;
+    logger.error({ status: response.status, telegramUserId: rating.telegramUserId }, 'Rating not saved');
+  } catch (error) {
+    logger.error({ err: error, telegramUserId: rating.telegramUserId }, 'API unreachable for rating');
+  }
+  return null;
 }
 
 /**

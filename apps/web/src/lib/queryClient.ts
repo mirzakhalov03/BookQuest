@@ -49,5 +49,6 @@ export const persistOptions: PersistQueryClientProviderProps['persistOptions'] =
 /** On sign-out or an account switch: admin data must not outlive the session that fetched it. */
 export function forgetPrivateCache(): void {
   queryClient.removeQueries({ queryKey: ['admin'] });
+  queryClient.removeQueries({ queryKey: ['adminImage'] });
   void persister.removeClient();
 }

@@ -67,13 +67,11 @@ const place = (box: Box) =>
 export function ArtworkTemplate({
   data,
   qrDataUri,
-  backgroundDataUri,
-  watermark
+  backgroundDataUri
 }: {
   data: CertificateData;
   qrDataUri: string;
   backgroundDataUri: string;
-  watermark: React.ReactNode;
 }) {
   const layout = LAYOUT[data.tier];
   return (
@@ -98,7 +96,6 @@ export function ArtworkTemplate({
       </div>
       <div style={{ ...place(layout.code), fontSize: 14, fontWeight: 700 }}>{data.code}</div>
       <img src={qrDataUri} width={layout.qr.w} height={layout.qr.h} style={{ position: 'absolute', left: layout.qr.x, top: layout.qr.y }} />
-      {watermark}
     </div>
   );
 }

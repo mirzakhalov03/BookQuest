@@ -1,3 +1,4 @@
+import { FEEDBACK_OPEN_ACTION } from '@bookquest/shared';
 import { Markup } from 'telegraf';
 import { env } from './config/env.js';
 import { TEXTS } from './texts.js';
@@ -39,6 +40,11 @@ export const GUIDE_ACTION = 'guide';
 export const startKeyboard = Markup.inlineKeyboard([
   [Markup.button.webApp(TEXTS.openApp, env.WEB_APP_URL)],
   [Markup.button.callback(TEXTS.guideButton, GUIDE_ACTION)]
+]);
+
+/** Under the thank-you for an opinion: the way back into the feedback chat. */
+export const moreOpinionKeyboard = Markup.inlineKeyboard([
+  [Markup.button.callback(TEXTS.moreOpinionButton, FEEDBACK_OPEN_ACTION)]
 ]);
 
 export const FEEDBACK_REPLY_ACTION = /^fb:(\d+)$/;

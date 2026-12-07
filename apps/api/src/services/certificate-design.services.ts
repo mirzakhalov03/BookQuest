@@ -1,5 +1,6 @@
 import type { CertificateData, CertificateTier } from '@bookquest/shared';
 import { renderCertificatePng, type CertificateBackground } from '../certificates/render.js';
+import { hasEditionArt } from '../certificates/edition-art.js';
 import { logger } from '../config/logger.js';
 import { coverIdFromUrl, openCover } from './cover.services.js';
 
@@ -36,6 +37,6 @@ export async function loadDesign(designs: Designs, tier: CertificateTier): Promi
   }
 }
 
-export async function renderWithDesign(data: CertificateData, designs: Designs, options: { sample?: boolean } = {}) {
-  return renderCertificatePng(data, { ...options, background: await loadDesign(designs, data.tier) });
+export async function renderWithDesign(data: CertificateData, designs: Designs) {
+  return renderCertificatePng(data, hasEditionArt(data.questYear) ? null : await loadDesign(designs, data.tier));
 }

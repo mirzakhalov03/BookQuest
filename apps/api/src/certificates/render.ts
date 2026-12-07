@@ -6,15 +6,17 @@ import { renderAsync } from '@resvg/resvg-js';
 import QRCode from 'qrcode';
 import type { CertificateData } from '@bookquest/shared';
 import { CertificateTemplate } from './template.js';
+import { editionArtSvg, hasEditionArt } from './edition-art.js';
 
-/** Bump whenever template.tsx changes: it's part of every cache key and ETag. */
-export const TEMPLATE_VERSION = 2;
+/** Bump whenever template.tsx, artwork.tsx or edition-art.ts changes: it's part of every cache key and ETag. */
+export const TEMPLATE_VERSION = 3;
 
 const WIDTH = 1123;
 const HEIGHT = 794;
 /** 2× the layout size: ≈190 dpi on A4, sharp in print, a few hundred KB to send. */
 const PNG_WIDTH = WIDTH * 2;
-const CACHE_LIMIT = 200;
+/** Photographic artwork makes a PNG about 2.5 MB, so this is up to ~150 MB. */
+const CACHE_LIMIT = 60;
 /**
  * Rasterising runs off-thread, but satori and the PNG encode (~60 ms) don't. A cap keeps a
  * delivery of hundreds from stacking those on the event loop and stalling every other request.
@@ -85,15 +87,22 @@ export interface CertificateBackground {
   dataUri: string;
 }
 
+async function templateSvg(data: CertificateData, background: CertificateBackground | null): Promise<string> {
+  const element = CertificateTemplate({
+    data,
+    qrDataUri: await qrDataUri(data.verifyUrl),
+    backgroundDataUri: background?.dataUri ?? null
+  });
+  return satori(element, { width: WIDTH, height: HEIGHT, fonts: FONTS });
+}
+
 export async function renderCertificatePng(
   data: CertificateData,
-  options: { sample?: boolean; background?: CertificateBackground | null } = {}
+  background: CertificateBackground | null = null
 ): Promise<{ png: Buffer; etag: string }> {
-  const sample = options.sample ?? false;
-  const background = options.background ?? null;
   // The data is part of the key, so a corrected name re-renders without anyone invalidating anything.
   const etag = createHash('sha256')
-    .update(JSON.stringify({ v: TEMPLATE_VERSION, sample, data, design: background?.id ?? null }))
+    .update(JSON.stringify({ v: TEMPLATE_VERSION, data, design: background?.id ?? null }))
     .digest('base64url')
     .slice(0, 27);
 
@@ -105,13 +114,7 @@ export async function renderCertificatePng(
   }
 
   const png = await withRenderSlot(async () => {
-    const element = CertificateTemplate({
-      data,
-      qrDataUri: await qrDataUri(data.verifyUrl),
-      sample,
-      backgroundDataUri: background?.dataUri ?? null
-    });
-    const svg = await satori(element, { width: WIDTH, height: HEIGHT, fonts: FONTS });
+    const svg = hasEditionArt(data.questYear) ? editionArtSvg(data) : await templateSvg(data, background);
     // renderAsync rasterises on the libuv pool; the sync Resvg render blocks the event loop ~350 ms.
     const rendered = await renderAsync(svg, {
       fitTo: { mode: 'width', value: PNG_WIDTH },

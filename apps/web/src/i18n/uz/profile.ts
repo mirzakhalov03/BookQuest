@@ -4,7 +4,7 @@ export const profile: typeof En = {
   accountsLinked: 'Tayyor — Telegram ulandi, akkauntlaringiz birlashtirildi.',
   certTeaser: 'Sertifikat olish uchun testni yakunlang',
   certResultsOn: (date) => `Natijalar: ${date}`,
-  certMissed: 'Bu mavsumni yakunlamadingiz. Keyingi safar ko‘rishguncha',
+  certMissed: 'Afsuski, sertifikatlar faqat testni yakunlaganlarga berilmoqda((',
   tiers: { winner: 'G‘olib', participant: 'Ishtirokchi' },
   verifyCode: (code) => `Tekshirish kodi ${code}`,
   meetMascot: 'Maskotingizni almashtirishingiz mumkin — ustiga bosing',

@@ -10,6 +10,7 @@ import { ParticipantModel } from '../models/participant.model.js';
 import { QuestModel } from '../models/quest.model.js';
 import { QuizAttemptModel } from '../models/quiz-attempt.model.js';
 import { QuizModel } from '../models/quiz.model.js';
+import { RatingModel } from '../models/rating.model.js';
 import { UserModel, type UserDocument } from '../models/user.model.js';
 import { ApiError } from '../utils/api-error.js';
 import { withTransaction } from '../utils/transaction.js';
@@ -20,6 +21,7 @@ const USER_REFS: [Model<any>, string][] = [
   [OpinionModel, 'user'],
   [LoginCodeModel, 'user'],
   [BotInteractionModel, 'user'],
+  [RatingModel, 'user'],
   [QuizAttemptModel, 'user'],
   [QuizAttemptModel, 'voidedBy'],
   [BroadcastModel, 'createdBy'],
