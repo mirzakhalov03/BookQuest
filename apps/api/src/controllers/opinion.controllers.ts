@@ -14,6 +14,11 @@ export async function create(req: Request, res: Response): Promise<void> {
   ok(res, await opinionService.createOpinion(currentUser(req), req.body), 201);
 }
 
+/** POST /api/v1/bot/opinions — written to the bot after rating. */
+export async function createFromBot(req: Request, res: Response): Promise<void> {
+  ok(res, await opinionService.createOpinionFromTelegram(req.body), 201);
+}
+
 /** PATCH /api/v1/opinions/:id */
 export async function edit(req: Request, res: Response): Promise<void> {
   ok(res, await opinionService.editOpinion(currentUser(req), req.params.id as string, req.body));

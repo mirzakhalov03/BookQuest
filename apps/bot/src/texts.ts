@@ -88,11 +88,15 @@ export const TEXTS = {
   ratingThanks: 'Bahoyingiz uchun rahmat! 💛',
   ratingPrompt:
     'Bahoyingiz uchun rahmat! 💛\n\n' +
-    'Loyihada sizga eng ko‘p nima yoqdi yoki nimani yaxshilashimiz mumkin? Fikringizni shu yerga yozing.',
+    'Loyihada sizga eng ko‘p nima yoqdi yoki nimani yaxshilashimiz mumkin? Fikringizni shu yerga yozing.\n\n' +
+    '👥 Yozganingiz ilovadagi «Fikrlar» bo‘limida ismingiz bilan hammaga ko‘rinadi.',
   opinionThanks:
     'Fikringiz uchun katta rahmat! Bu biz uchun juda qadrli 💛\n\n' +
     'Yana aytmoqchi bo‘lgan gapingiz bo‘lsa, quyidagi tugmani bosing 👇',
   moreOpinionButton: '💬 Fikr bildirish',
+  moreOpinionPrompt:
+    'Marhamat, yozing ✍️\n\n' +
+    '👥 Bu ham «Fikrlar» bo‘limida hammaga ko‘rinadi. Shaxsiy savol uchun «💬 Savol va takliflar» tugmasini bosing.',
 
   // Project rating — what organizers see in the group. HTML; names arrive already escaped.
   groupRatingHeader: (score: number) => `⭐ <b>Yangi baho: ${score}/10</b>`,
@@ -101,10 +105,10 @@ export const TEXTS = {
   groupRatingAverage: (average: string, count: number) => `📊 O‘rtacha: ${average} (${count} ta baho)`,
 
   // Feedback chat — what organizers see in the group. HTML; the sender arrives already escaped.
-  feedbackNewMessageHeader: (sender: string, rating: number | null) =>
-    rating === null
-      ? `💬 <b>Yangi xabar:</b> ${sender}`
-      : `💬 <b>Loyiha haqida fikr (${ratingLabel(rating)}):</b> ${sender}`,
+  feedbackNewMessageHeader: (sender: string) => `💬 <b>Yangi xabar:</b> ${sender}`,
+  groupOpinionHeader: (sender: string, rating: number | null) =>
+    `💭 <b>Loyiha haqida fikr${rating === null ? '' : ` (${ratingLabel(rating)})`}:</b> ${sender}`,
+  groupRemoveButton: '🗑 O‘chirish',
   groupReplyButton: '↩️ Javob berish',
   // Every prompt starts with it — how a prompt forgotten across a restart is still recognised.
   groupPromptMarker: '✍️',

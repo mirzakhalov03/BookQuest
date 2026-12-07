@@ -34,3 +34,8 @@ export interface BotRatingResult {
   average: number;
   count: number;
 }
+
+/** An opinion written to the bot, for the public chat. Telegram's own length cap, so nothing people send is cut. */
+export const botOpinionSchema = botUserUpsertSchema.extend({ body: z.string().trim().min(1).max(4096) });
+
+export type BotOpinionPayload = z.infer<typeof botOpinionSchema>;

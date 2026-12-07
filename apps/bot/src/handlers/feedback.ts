@@ -1,11 +1,14 @@
 import type { Context, MiddlewareFn } from 'telegraf';
+import type { Message, User } from 'telegraf/types';
 import { env } from '../config/env.js';
 import { logger } from '../config/logger.js';
+import { publishOpinion, toBotUserUpsertPayload } from '../lib/api-client.js';
 import {
+  askForOpinion,
   closeFeedbackSession,
   inFeedbackSession,
   openFeedbackSession,
-  sessionRating,
+  takeOpinionMessage,
   takeOwedThanks
 } from '../lib/feedback-state.js';
 import { queueGroupPost } from '../lib/group-queue.js';
@@ -30,27 +33,47 @@ export async function handleFeedbackClose(ctx: Context): Promise<void> {
   await ctx.reply(TEXTS.feedbackClosed, mainKeyboard);
 }
 
+/** The button under the thank-you: one more opinion, public like the first. */
+export async function handleMoreOpinion(ctx: Context): Promise<void> {
+  await ctx.answerCbQuery();
+  if (!ctx.from) return;
+  askForOpinion(ctx.from.id);
+  await ctx.reply(TEXTS.moreOpinionPrompt);
+}
+
 /** While in the feedback chat, every message goes to the organizers; otherwise falls through. */
 export const handleFeedbackMessage: MiddlewareFn<Context> = async (ctx, next) => {
   if (!ctx.from || !ctx.message || !inFeedbackSession(ctx.from.id)) return next();
-
-  const { from, message } = ctx;
-  const header = TEXTS.feedbackNewMessageHeader(sender(from), sessionRating(from.id));
-  const options = { replyMarkup: feedbackReplyKeyboard(from.id).reply_markup, quote: true };
-
-  void queueGroupPost(() => relay(ctx.telegram, env.ADMIN_CHAT_ID!, message, header, options))
-    .then(
-      () => confirmReceived(ctx, from.id, message.message_id),
-      async (error: unknown) => {
-        logger.error({ err: error, telegramUserId: String(from.id) }, 'Could not relay feedback');
-        await ctx.reply(TEXTS.feedbackFailed);
-      }
-    )
-    .catch((error: unknown) => logger.warn({ err: error }, 'Could not confirm feedback'));
+  // Not awaited: the group's queue can be long, and everyone else's updates would wait with it.
+  void passOn(ctx, ctx.from, ctx.message).catch((error: unknown) =>
+    logger.warn({ err: error }, 'Could not confirm feedback')
+  );
 };
 
-/** Only after the group has it, so a thank-you never covers a lost message. */
-async function confirmReceived(ctx: Context, userId: number, messageId: number): Promise<void> {
-  await react(ctx.telegram, ctx.chat!.id, messageId);
-  if (takeOwedThanks(userId)) await ctx.reply(TEXTS.opinionThanks, moreOpinionKeyboard);
+async function passOn(ctx: Context, from: User, message: Message): Promise<void> {
+  const opinion = takeOpinionMessage(from.id);
+  const publicId = opinion ? await publish(from, message) : null;
+  const header = opinion
+    ? TEXTS.groupOpinionHeader(sender(from), opinion.rating)
+    : TEXTS.feedbackNewMessageHeader(sender(from));
+  const options = { replyMarkup: feedbackReplyKeyboard(from.id, publicId).reply_markup, quote: true };
+
+  try {
+    await queueGroupPost(() => relay(ctx.telegram, env.ADMIN_CHAT_ID!, message, header, options));
+  } catch (error) {
+    logger.error({ err: error, telegramUserId: String(from.id), publicId }, 'Could not relay feedback');
+    // Already in the app: asking them to send it again would post it twice.
+    if (!publicId) {
+      await ctx.reply(TEXTS.feedbackFailed);
+      return;
+    }
+  }
+  await react(ctx.telegram, message.chat.id, message.message_id);
+  if (takeOwedThanks(from.id)) await ctx.reply(TEXTS.opinionThanks, moreOpinionKeyboard);
+}
+
+/** The public chat is text only: photos, voice and mistyped commands stay with the organizers. */
+async function publish(from: User, message: Message): Promise<string | null> {
+  if (!('text' in message) || message.text.startsWith('/')) return null;
+  return publishOpinion({ ...toBotUserUpsertPayload(from), body: message.text });
 }

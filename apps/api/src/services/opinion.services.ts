@@ -1,10 +1,10 @@
-import { isAvatarId, type WriteOpinionPayload, type Opinion, type OpinionPage } from '@bookquest/shared';
+import { isAvatarId, type BotOpinionPayload, type WriteOpinionPayload, type Opinion, type OpinionPage } from '@bookquest/shared';
 import { OpinionModel, type OpinionRow } from '../models/opinion.model.js';
 import { ParticipantModel } from '../models/participant.model.js';
 import { UserModel, type UserDocument } from '../models/user.model.js';
 import { ApiError } from '../utils/api-error.js';
 import { alertOpinion } from './opinion-alerts.services.js';
-import { isAdmin } from './user.services.js';
+import { isAdmin, upsertUserFromTelegramProfile } from './user.services.js';
 
 const PAGE_SIZE = 30;
 
@@ -29,6 +29,13 @@ export async function listOpinions(viewer: UserDocument | null, cursor?: string)
 export async function createOpinion(author: UserDocument, { body }: WriteOpinionPayload): Promise<Opinion> {
   const created = await OpinionModel.create({ user: author._id, body });
   return announced(created.toObject<OpinionRow>(), author);
+}
+
+/** No alert: the bot posts it to the group itself, with the stars and a reply button. */
+export async function createOpinionFromTelegram({ body, ...profile }: BotOpinionPayload): Promise<{ id: string }> {
+  const author = await upsertUserFromTelegramProfile(profile);
+  const { id } = await OpinionModel.create({ user: author._id, body });
+  return { id };
 }
 
 /** Scoped to the author in the query, so someone else's message reads the same as a missing one. */
